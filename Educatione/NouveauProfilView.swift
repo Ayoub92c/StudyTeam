@@ -1,0 +1,463 @@
+//
+//  NouveauProfilView.swift
+//  Educatione
+//
+//  Created by apprenant91 on 30/11/2026.
+//
+
+import SwiftUI
+import SwiftData
+
+struct NouveauProfilView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var draft = NewProfileFormDraft()
+    @State private var showSavedBanner = false
+
+    private let fontSizes = [14, 16, 18, 20]
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    identitySection
+                    subjectsSection
+                    neurodiversitySection
+                    dispositifsSection
+                    notesAndFooterSection
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 32)
+            }
+            .background(Color(red: 0.96, green: 0.95, blue: 0.92).ignoresSafeArea())
+            .navigationTitle("Nouveau profil")
+            .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Annuler") {
+                        dismiss()
+                    }
+                    .foregroundStyle(.blue)
+                }
+
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Créer") {
+                        saveProfile()
+                    }
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.blue)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if showSavedBanner {
+                    Text("Fiche élève enregistrée")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(Capsule().fill(Color.black.opacity(0.85)))
+                        .padding(.bottom, 16)
+                }
+            }
+        }
+    }
+
+    // MARK: - 1. Identité de l'élève
+
+    private var identitySection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            sectionHeader("IDENTITÉ DE L'ÉLÈVE")
+
+            cardContainer {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(spacing: 8) {
+                        ZStack(alignment: .bottomTrailing) {
+                            Circle()
+                                .fill(Color(red: 0.72, green: 0.87, blue: 0.84))
+                                .frame(width: 84, height: 84)
+
+                            Image(systemName: "camera.fill")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.white)
+                                .padding(7)
+                                .background(Circle().fill(Color(red: 0.24, green: 0.56, blue: 0.45)))
+                        }
+
+                        Button {
+                            draft.hasPhoto.toggle()
+                        } label: {
+                            Text(draft.hasPhoto ? "Photo sélectionnée" : "Ajouter une photo")
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(Color(red: 0.20, green: 0.48, blue: 0.78))
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+
+                    fieldLabel("PRÉNOM")
+                    TextField("Lucas", text: $draft.firstName)
+                        .padding(12)
+                        .background(inputBackground)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                    fieldLabel("NOM")
+                    TextField("BERNARD", text: $draft.lastName)
+                        .padding(12)
+                        .background(inputBackground)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                    fieldLabel("CLASSE & COHORTE")
+                    Picker("Classe", selection: $draft.grade) {
+                        ForEach(NewProfileFormDraft.availableGrades, id: \.self) { item in
+                            Text(item).tag(item)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(inputBackground)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                }
+            }
+        }
+    }
+
+    // MARK: - 2. Matières avec aménagements requis
+
+    private var subjectsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionHeader("MATIÈRES AVEC AMÉNAGEMENTS REQUIS")
+
+            cardContainer {
+                VStack(spacing: 0) {
+                    ForEach(Array(NewProfileFormDraft.availableSubjects.enumerated()), id: \.element) { index, subject in
+                        let isSelected = draft.selectedSubjects.contains(subject)
+
+                        Button {
+                            toggleSelection(subject, in: &draft.selectedSubjects)
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: iconForSubject(subject))
+                                    .foregroundStyle(.secondary)
+                                    .frame(width: 22)
+
+                                Text(subject)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.primary)
+                                    .multilineTextAlignment(.leading)
+
+                                Spacer()
+
+                                Image(systemName: isSelected ? "checkmark.square.fill" : "square")
+                                    .font(.title3)
+                                    .foregroundStyle(isSelected ? Color(red: 0.20, green: 0.48, blue: 0.78) : Color.gray.opacity(0.4))
+                            }
+                            .padding(.vertical, 10)
+                        }
+                        .buttonStyle(.plain)
+
+                        if index < NewProfileFormDraft.availableSubjects.count - 1 {
+                            Divider()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - 3. Profil neurodiversity & particularités
+
+    private var neurodiversitySection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                sectionHeader("PROFIL NEURODIVERSITY & PARTICULARITÉS")
+                Spacer()
+                Text("Sélectionnez les profils validés")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+
+            cardContainer {
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                    ForEach(NewProfileFormDraft.neuroProfiles, id: \.self) { profile in
+                        let isSelected = draft.selectedNeuroProfiles.contains(profile)
+
+                        Button {
+                            toggleSelection(profile, in: &draft.selectedNeuroProfiles)
+                        } label: {
+                            HStack(spacing: 4) {
+                                if isSelected {
+                                    Image(systemName: "checkmark")
+                                        .font(.caption.weight(.bold))
+                                }
+                                Text(profile)
+                                    .font(.caption.weight(.medium))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 8)
+                            .background(
+                                isSelected
+                                    ? Color(red: 0.76, green: 0.84, blue: 0.96)
+                                    : Color(red: 0.95, green: 0.94, blue: 0.91)
+                            )
+                            .foregroundStyle(
+                                isSelected
+                                    ? Color(red: 0.16, green: 0.36, blue: 0.68)
+                                    : .primary
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - 4. Dispositifs et aménagements en classe
+
+    private var dispositifsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionHeader("DISPOSITIFS ET AMÉNAGEMENTS EN CLASSE")
+
+            cardContainer {
+                VStack(alignment: .leading, spacing: 14) {
+                    Toggle(isOn: $draft.quietSpaceAndExtraTime) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Espace calme & Tiers-temps")
+                                .font(.subheadline.weight(.semibold))
+                            Text("Autoriser les examens au calme avec temps majoré")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .tint(Color(red: 0.24, green: 0.56, blue: 0.45))
+
+                    Divider()
+
+                    Toggle(isOn: $draft.voiceSynthesisAndAudio) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Synthèse vocale & supports audio")
+                                .font(.subheadline.weight(.semibold))
+                            Text("Casque antibruit et lecture audio de consignes")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .tint(Color(red: 0.24, green: 0.56, blue: 0.45))
+
+                    Divider()
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text("Accompagnement AESH")
+                                .font(.subheadline.weight(.semibold))
+                            Spacer()
+                            Text("\(Int(draft.aeshHoursPerWeek))h / semaine (75%)")
+                                .font(.caption.weight(.semibold))
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(Color(red: 0.84, green: 0.91, blue: 0.99))
+                                .foregroundStyle(Color(red: 0.18, green: 0.42, blue: 0.72))
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                        }
+
+                        Slider(value: $draft.aeshHoursPerWeek, in: 0...24, step: 1)
+                            .tint(Color(red: 0.20, green: 0.48, blue: 0.78))
+
+                        HStack {
+                            Text("0h (Autonome)")
+                            Spacer()
+                            Text("8h (Mi-temps)")
+                            Spacer()
+                            Text("16h+ (Temps plein)")
+                        }
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    }
+
+                    Divider()
+
+                    HStack {
+                        Text("Taille de police recommandée")
+                            .font(.subheadline.weight(.semibold))
+                        Spacer()
+                        Picker("Taille de police", selection: $draft.recommendedFontSize) {
+                            ForEach(fontSizes, id: \.self) { size in
+                                Text("\(size) pt").tag(size)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - 5. Notes & bouton de création
+
+    private var notesAndFooterSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            sectionHeader("NOTES")
+
+            cardContainer {
+                VStack(alignment: .leading, spacing: 12) {
+                    TextEditor(text: $draft.note)
+                        .frame(minHeight: 110)
+                        .padding(8)
+                        .scrollContentBackground(.hidden)
+                        .background(inputBackground)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                    HStack(spacing: 8) {
+                        Text("Idées rapides:")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+
+                        TextField("20 caractères", text: $draft.quickIdeaInput)
+                            .font(.caption)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
+                            .background(inputBackground)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                        Button("ajouter") {
+                            draft.addCustomIdea()
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(Color(red: 0.24, green: 0.56, blue: 0.45))
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                    }
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(NewProfileFormDraft.quickNoteChips, id: \.self) { chip in
+                                Button(chip) {
+                                    draft.appendQuickIdea(chip)
+                                }
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.primary)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(inputBackground)
+                                .clipShape(Capsule())
+                            }
+                        }
+                    }
+                }
+            }
+
+            cardContainer {
+                Toggle(isOn: $draft.needsHelp) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.red)
+                        Text("Besoin d'aide")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                }
+                .tint(Color(red: 0.24, green: 0.56, blue: 0.45))
+            }
+
+            Button {
+                saveProfile()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "person.badge.plus")
+                    Text("Créer la fiche élève")
+                        .fontWeight(.semibold)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .foregroundStyle(.white)
+                .background(Color(red: 0.26, green: 0.44, blue: 0.72))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
+
+            Text("Conforme RGPD Éducation Nationale & Secret Professionnel Partagé")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .center)
+        }
+    }
+
+    // MARK: - Helpers & SwiftData Save
+
+    private var inputBackground: Color {
+        Color(red: 0.94, green: 0.93, blue: 0.89)
+    }
+
+    private func sectionHeader(_ title: String) -> some View {
+        Text(title)
+            .font(.caption.weight(.bold))
+            .foregroundStyle(.secondary)
+    }
+
+    private func fieldLabel(_ title: String) -> some View {
+        Text(title)
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
+    }
+
+    private func cardContainer<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        content()
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.white.opacity(0.85))
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+    }
+
+    private func toggleSelection(_ item: String, in set: inout Set<String>) {
+        if set.contains(item) {
+            set.remove(item)
+        } else {
+            set.insert(item)
+        }
+    }
+
+    private func iconForSubject(_ subject: String) -> String {
+        switch subject {
+        case "Mathématiques": return "function"
+        case "Physique": return "atom"
+        case "Chimie": return "flask"
+        case "Histoire-Géographie": return "globe.europe.africa"
+        case "SVT (Biologie & Géologie)": return "leaf"
+        case "Français": return "text.book.closed"
+        default: return "bubble.left.and.bubble.right"
+        }
+    }
+
+    private func saveProfile() {
+        let newStudent = draft.makeStudentProfil()
+        modelContext.insert(newStudent)
+
+        //une solution temporaire pour vérifier que les données s'affichent
+        print("Saved student: \(newStudent.firstName) \(newStudent.lastName), grade: \(newStudent.grade), subject: \(newStudent.subject), note: \(newStudent.note)")
+        //une solution temporaire pour vérifier que les données s'affichent
+        
+        withAnimation {
+            showSavedBanner = true
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            dismiss()
+        }
+    }
+}
+
+#Preview {
+    NouveauProfilView()
+        .modelContainer(for: StudentProfil.self, inMemory: true)
+}
+
+#Preview {
+    NouveauProfilView()
+}
