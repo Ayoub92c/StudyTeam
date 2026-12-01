@@ -1,10 +1,3 @@
-//
-//  StudentCard.swift
-//  Educatione
-//
-//  Created by apprenant40 on 30/11/2026.
-//
-
 import SwiftUI
 
 struct StudentCard: View {
@@ -20,20 +13,14 @@ struct StudentCard: View {
                     .frame(width : 50)
                 
                 VStack(alignment: .leading) {
-                    
                     Text("Stéphanie Hulo")
                         .bold()
                         .font(.title3)
-                    
                     HStack(spacing: 20) {
-                        
                         Text("4ème C")
-                        
                         Text("Anglais")
                     }
                     .padding(.bottom, 4)
-                    
-                    
                     Text("Description, Description, Description, Description, Description, Description, Description, Description")
                         .font(.system(size : 10))
                         .foregroundStyle(.gray)
@@ -42,9 +29,7 @@ struct StudentCard: View {
             
             HStack {
                 HStack {
-                    
                     Image(systemName: "brain.head.profile")
-                    
                     Text("Soucis de mémorisation")
                     
                 }
@@ -56,9 +41,7 @@ struct StudentCard: View {
                 .foregroundStyle(.white)
                 
                 HStack {
-                    
                     Image(systemName: "checkmark")
-                    
                     Text("Bonne Compréhension")
                     
                 }

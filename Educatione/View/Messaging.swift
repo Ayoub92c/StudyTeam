@@ -1,6 +1,6 @@
 import SwiftUI
 
-struct Messagerie: View {
+struct Messaging: View {
     @State private var search = ""
     var body: some View {
         NavigationStack{
@@ -69,8 +69,6 @@ struct Messagerie: View {
                                     .font(.title2)
                                     .foregroundStyle(.blue)
                             }
-                        
-                        
                     }
                 }
                 .padding()
@@ -86,5 +84,5 @@ struct Messagerie: View {
     }
 }
 #Preview {
-    Messagerie()
+    Messaging()
 }
