@@ -28,6 +28,8 @@ import SwiftData
     }
 }
 
+var students : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade: "Premiere" , role: "Élève" , subject: "Anglais", note: "Élèves sérieuse et demandeur de travail")]
+
 enum Grades {
     
     case second, premiere , terminale
