@@ -1,10 +1,3 @@
-//
-//  msgPrivate.swift
-//  Educatione
-//
-//  Created by apprenant38 on 30/11/2026.
-//
-
 import SwiftUI
 
 struct msgPrivate: View {

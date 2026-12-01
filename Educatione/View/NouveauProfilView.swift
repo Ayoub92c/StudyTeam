@@ -1,10 +1,3 @@
-//
-//  NouveauProfilView.swift
-//  Educatione
-//
-//  Created by apprenant91 on 30/11/2026.
-//
-
 import SwiftUI
 import SwiftData
 import PhotosUI

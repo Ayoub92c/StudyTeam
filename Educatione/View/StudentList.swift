@@ -1,10 +1,3 @@
-//
-//  StudentList.swift
-//  Educatione
-//
-//  Created by apprenant40 on 30/11/2026.
-//
-
 import SwiftUI
 
 struct StudentList: View {

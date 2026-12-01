@@ -1,10 +1,3 @@
-//
-//  NewProfileFormDraft.swift
-//  Educatione
-//
-//  Created by apprenant91 on 30/11/2026.
-//
-
 import Foundation
 import SwiftData
 
@@ -24,6 +17,7 @@ struct NewProfileFormDraft {
         "SVT (Biologie & Géologie)",
         "Langues vivantes (LV1/LV2)"
     ]
+
 
     // 3. (Profil neurodiversity & particularités)
     var selectedNeuroProfiles: Set<String> = [
