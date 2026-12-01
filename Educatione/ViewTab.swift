@@ -10,13 +10,13 @@ import SwiftUI
 struct ViewTab: View {
     var body: some View {
         TabView {
-            PostsView()
+            StudentList()
                 .tabItem {
                     Image(systemName: "person.2.fill")
                     Text("Élèves")
                 }
             
-            PostsView()
+            Messagerie()
                 .tabItem {
                     Image(systemName: "envelope.fill")
                     Text("Messages")
