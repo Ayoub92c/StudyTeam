@@ -15,8 +15,8 @@ struct NewProfileFormDraft {
     var age: Int = 14
     var grade: String = "4ème C"
     var role: String = Roles.student.name
-    var hasPhoto: Bool = false
-
+    var photoData: Data? = nil
+    
     // 2. (Matières avec aménagements requis)
     var selectedSubjects: Set<String> = [
         "Mathématiques",
@@ -37,10 +37,13 @@ struct NewProfileFormDraft {
     var aeshHoursPerWeek: Double = 12
     var recommendedFontSize: Int = 16
 
-    // 5. (Notes & Besoin d'aide)
+    // 5. (Notes, tags de problématique & Besoin d'aide)
     var note: String = ""
-    var quickIdeaInput: String = ""
+    var customTagInput: String = ""
+    var problemTags: [String] = []
     var needsHelp: Bool = true
+
+    static let maxTagLength = 20
 
     // Listes d'options prêtes à l'emploi pour l'écran
     static let availableGrades: [String] = [
@@ -71,34 +74,48 @@ struct NewProfileFormDraft {
         "Autre particularité"
     ]
 
-    static let quickNoteChips: [String] = [
-        "+ Sensibilité bruit",
-        "+ Schémas visuels",
-        "+ Travail en binôme"
+    // Tags de vigilance ( 20 caractères max)
+    static let presetProblemTags: [String] = [
+        "Sensibilité bruit",
+        "Schémas visuels",
+        "Travail en binôme",
+        "Consignes courtes",
+        "Pause attention",
+        "Repères visuels",
+        "Éclairage doux",
+        "Place près sortie",
+        "Surcharge sensorielle",
+        "Temps de réponse",
+        "Éviter l'implicite",
+        "Transitions douces",
+        "Moins d'écrit",
+        "Police aérée",
+        "Évaluation adaptée"
     ]
 
-    mutating func appendQuickIdea(_ chip: String) {
-        let cleaned = chip.hasPrefix("+ ") ? String(chip.dropFirst(2)) : chip
-        if note.isEmpty {
-            note = cleaned
-        } else {
-            note += " \(cleaned)"
-        }
-    }
-
-    mutating func addCustomIdea() {
-        let trimmed = quickIdeaInput.trimmingCharacters(in: .whitespacesAndNewlines)
+    mutating func addTag(_ rawTag: String) {
+        let trimmed = rawTag.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        if note.isEmpty {
-            note = trimmed
-        } else {
-            note += "\n\(trimmed)"
+        let limited = String(trimmed.prefix(Self.maxTagLength))
+
+        let alreadyExists = problemTags.contains {
+            $0.compare(limited, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
         }
-        quickIdeaInput = ""
+        guard !alreadyExists else { return }
+
+        problemTags.append(limited)
     }
 
-    // Collecte un objet modèle StudentProfil existant à partir de Data.swift
-    // sans modifier les fichiers Data.swift et EducationeApp.swift eux-mêmes.
+    mutating func addCustomTag() {
+        addTag(customTagInput)
+        customTagInput = ""
+    }
+
+    mutating func removeTag(_ tag: String) {
+        problemTags.removeAll { $0 == tag }
+    }
+
+    // Construit StudentProfil à partir du modèle Data.swift existant, sans modifier Data.swift.
     func makeStudentProfil() -> StudentProfil {
         let subjectsSummary = selectedSubjects.isEmpty
             ? "Aucune matière"
@@ -107,6 +124,9 @@ struct NewProfileFormDraft {
         var extraDetails: [String] = []
         if !selectedNeuroProfiles.isEmpty {
             extraDetails.append("Profils: \(selectedNeuroProfiles.sorted().joined(separator: ", "))")
+        }
+        if !problemTags.isEmpty {
+            extraDetails.append("Tags: \(problemTags.joined(separator: ", "))")
         }
         extraDetails.append("AESH: \(Int(aeshHoursPerWeek))h/sem")
         extraDetails.append("Police: \(recommendedFontSize)pt")
