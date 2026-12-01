@@ -1,10 +1,3 @@
-//
-//  ViewTab.swift
-//  Educatione
-//
-//  Created by Apprenant 20 on 30/11/2026.
-//
-
 import SwiftUI
 
 struct ViewTab: View {
