@@ -12,12 +12,12 @@ import SwiftData
     var firstName : String
     var lastName : String
     var age : Int
-    var grade : String
-    var role : String
+    var grade : String //Grades
+    var role : String //Roles
     var subject : String
     var note : String
     
-    init(firstName: String, lastName: String, age: Int, grade: String, role : String, subject : String, note : String) {
+    init(firstName: String, lastName: String, age: Int, grade: String /*Grades*/, role : String /*Roles*/, subject : String, note : String) {
         self.firstName = firstName
         self.lastName = lastName
         self.age = age
@@ -28,9 +28,16 @@ import SwiftData
     }
 }
 
-var students : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade: "Premiere" , role: "Élève" , subject: "Anglais", note: "Élèves sérieuse et demandeur de travail")]
+var students : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade: "" /*.premiere*/ , role: "" /*.student*/ , subject: "Anglais", note: "Élèves sérieuse et demandeur de travail")]
 
-enum Grades {
+var teachers : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade: "" /*.premiere*/ , role: "" /*.student*/ , subject: "Anglais", note: "Élèves sérieuse et demandeur de travail")]
+
+var assistants : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade: "" /*.premiere*/ , role: "" /*.student*/ , subject: "Anglais", note: "Élèves sérieuse et demandeur de travail")]
+
+
+
+
+enum Grades : Codable {
     
     case second, premiere , terminale
     
@@ -47,7 +54,7 @@ enum Grades {
     }
 }
 
-enum Roles {
+enum Roles : Codable {
     case teacher, student , assistant
     
     var name : String {
