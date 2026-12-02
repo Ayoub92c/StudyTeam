@@ -17,8 +17,9 @@ import SwiftUI
     var role : String //Roles
     var subject : String
     var note : String
+    var needsHelp : Bool //si l'élève a besoin d'aide
     
-    init(firstName: String, lastName: String, age: Int, grade: String /*Grades*/, role : String /*Roles*/, subject : String, note : String) {
+    init(firstName: String, lastName: String, age: Int, grade: String /*Grades*/, role : String /*Roles*/, subject : String, note : String, needsHelp : Bool = false) {
         self.firstName = firstName
         self.lastName = lastName
         self.age = age
@@ -26,6 +27,7 @@ import SwiftUI
         self.role = role
         self.subject = subject
         self.note = note
+        self.needsHelp = needsHelp //besoin d'aide
     }
 }
 
@@ -40,7 +42,7 @@ var assistants : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastN
 
 enum Grades : Codable {
     
-    case second, premiere , terminale
+    case second, premiere , terminale, sixieme, cinquieme, quatriemeC, troisieme //Collège : + "6ème", "5ème", "4ème C", "3ème"
     
     var name : String {
         switch self {
@@ -50,6 +52,14 @@ enum Grades : Codable {
             return "1ère"
         case .terminale :
             return "Terminale"
+        case .sixieme:
+            return "6ème"
+        case .cinquieme:
+            return "5ème"
+        case .quatriemeC:
+            return "4ème C"
+        case .troisieme:
+            return "3ème"
             
         }
     }
@@ -72,7 +82,7 @@ enum Roles : Codable {
 }
 
 enum tags: String, CaseIterable, Hashable{
-    case maths, francais, physique, chimie, anglais, svt, eps, arts, musique, histoire, geographie, espagnol, allemand, chinois, dys, AESH, anxiete, coordination, troubleAttention, troubleOral, TDAH, autisme
+    case maths, francais, physique, chimie, anglais, svt, eps, arts, musique, histoire, geographie, espagnol, allemand, chinois, dys, AESH, anxiete, coordination, troubleAttention, troubleOral, TDAH, autisme, hpi, particulariteSensorielle, autreParticularite
     
     var name: String{
         switch self{
@@ -120,6 +130,12 @@ enum tags: String, CaseIterable, Hashable{
             return "TDAH"
         case .autisme:
             return "Autisme"
+        case .hpi:
+            return "HPI"
+        case .particulariteSensorielle:
+            return "Particularité sensorielle"
+        case .autreParticularite:
+            return "Autre particularité"
         }
     }
     
@@ -127,7 +143,7 @@ enum tags: String, CaseIterable, Hashable{
         switch self{
         case .maths, .francais, .physique, .chimie, .anglais, .svt, .eps, .arts, .musique, .histoire, .geographie, .espagnol, .allemand, .chinois :
             return Color.subject
-        case .dys, .AESH, .anxiete, .coordination, .troubleAttention, .troubleOral, .TDAH, .autisme :
+        case .dys, .AESH, .anxiete, .coordination, .troubleAttention, .troubleOral, .TDAH, .autisme, .hpi, .particulariteSensorielle, .autreParticularite :
             return Color.special
         }
     }
