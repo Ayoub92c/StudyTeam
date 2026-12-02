@@ -1,3 +1,7 @@
+
+//NouveauProfilView.swift
+
+
 import SwiftUI
 import SwiftData
 import PhotosUI
@@ -5,15 +9,28 @@ import PhotosUI
 struct NouveauProfilView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    
+
     @State private var draft = NewProfileFormDraft()
     @State private var selectedPhotoItem: PhotosPickerItem? = nil
     @State private var showValidationAlert = false
     @State private var validationMessage = ""
     @State var showSavedBanner = false
-    
+
     private let fontSizes = [14, 16, 18, 20]
-    
+
+    // Если добавите `: CaseIterable` к `enum Grades` в Data.swift, можно заменить на `Grades.allCases.map(\.name)`
+    private var availableGrades: [String] {
+        [
+            Grades.sixieme.name,
+            Grades.cinquieme.name,
+            Grades.quatriemeC.name,
+            Grades.troisieme.name,
+            Grades.second.name,
+            Grades.premiere.name,
+            Grades.terminale.name
+        ]
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -38,7 +55,7 @@ struct NouveauProfilView: View {
                     }
                     .foregroundStyle(.blue)
                 }
-                
+
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Créer") {
                         saveProfile()
@@ -65,14 +82,13 @@ struct NouveauProfilView: View {
             }
         }
     }
-    
-    
+
     // MARK: - 1. Identité de l'élève
-    
+
     private var identitySection: some View {
         VStack(alignment: .leading, spacing: 14) {
             sectionHeader("IDENTITÉ DE L'ÉLÈVE")
-            
+
             cardContainer {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(spacing: 8) {
@@ -90,7 +106,7 @@ struct NouveauProfilView: View {
                                         .fill(Color(red: 0.72, green: 0.87, blue: 0.84))
                                         .frame(width: 84, height: 84)
                                 }
-                                
+
                                 Image(systemName: "camera.fill")
                                     .font(.caption.weight(.bold))
                                     .foregroundStyle(.white)
@@ -98,7 +114,7 @@ struct NouveauProfilView: View {
                                     .background(Circle().fill(Color(red: 0.24, green: 0.56, blue: 0.45)))
                             }
                         }
-                        
+
                         PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
                             Text(draft.photoData != nil ? "Modifier la photo" : "Ajouter une photo")
                                 .font(.subheadline.weight(.medium))
@@ -113,22 +129,22 @@ struct NouveauProfilView: View {
                             }
                         }
                     }
-                    
+
                     fieldLabel("PRÉNOM")
                     TextField("prénom...", text: $draft.firstName)
                         .padding(12)
                         .background(inputBackground)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
-                    
+
                     fieldLabel("NOM")
                     TextField("nom...", text: $draft.lastName)
                         .padding(12)
                         .background(inputBackground)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
-                    
+
                     fieldLabel("CLASSE & COHORTE")
                     Picker("Classe", selection: $draft.grade) {
-                        ForEach(NewProfileFormDraft.availableGrades, id: \.self) { item in
+                        ForEach(availableGrades, id: \.self) { item in
                             Text(item).tag(item)
                         }
                     }
@@ -142,33 +158,35 @@ struct NouveauProfilView: View {
             }
         }
     }
-    
+
     // MARK: - 2. Matières avec aménagements requis
-    
+
     private var subjectsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let subjects = tags.allCases.filter { $0.color == Color.subject }
+
+        return VStack(alignment: .leading, spacing: 10) {
             sectionHeader("MATIÈRES AVEC AMÉNAGEMENTS REQUIS")
-            
+
             cardContainer {
                 VStack(spacing: 0) {
-                    ForEach(Array(NewProfileFormDraft.availableSubjects.enumerated()), id: \.element) { index, subject in
-                        let isSelected = draft.selectedSubjects.contains(subject)
-                        
+                    ForEach(Array(subjects.enumerated()), id: \.element) { index, subjectTag in
+                        let isSelected = draft.selectedSubjects.contains(subjectTag)
+
                         Button {
-                            toggleSelection(subject, in: &draft.selectedSubjects)
+                            toggleSelection(subjectTag, in: &draft.selectedSubjects)
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: iconForSubject(subject))
+                                Image(systemName: iconForSubject(subjectTag))
                                     .foregroundStyle(.secondary)
                                     .frame(width: 22)
-                                
-                                Text(subject)
+
+                                Text(subjectTag.name)
                                     .font(.subheadline)
                                     .foregroundStyle(.primary)
                                     .multilineTextAlignment(.leading)
-                                
+
                                 Spacer()
-                                
+
                                 Image(systemName: isSelected ? "checkmark.square.fill" : "square")
                                     .font(.title3)
                                     .foregroundStyle(isSelected ? Color(red: 0.20, green: 0.48, blue: 0.78) : Color.gray.opacity(0.4))
@@ -176,8 +194,8 @@ struct NouveauProfilView: View {
                             .padding(.vertical, 10)
                         }
                         .buttonStyle(.plain)
-                        
-                        if index < NewProfileFormDraft.availableSubjects.count - 1 {
+
+                        if index < subjects.count - 1 {
                             Divider()
                         }
                     }
@@ -185,11 +203,12 @@ struct NouveauProfilView: View {
             }
         }
     }
-    
+
     // MARK: - 3. Profil neurodiversity & particularités
-    
+
     private var neurodiversitySection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let neuroProfiles = tags.allCases.filter { $0.color == Color.special }
+        return  VStack(alignment: .leading, spacing: 10) {
             HStack {
                 sectionHeader("PROFIL NEURODIVERSITY & PARTICULARITÉS")
                 Spacer()
@@ -197,21 +216,21 @@ struct NouveauProfilView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
-            
+
             cardContainer {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                    ForEach(NewProfileFormDraft.neuroProfiles, id: \.self) { profile in
-                        let isSelected = draft.selectedNeuroProfiles.contains(profile)
-                        
+                    ForEach(neuroProfiles, id: \.self) { profileTag in
+                        let isSelected = draft.selectedNeuroProfiles.contains(profileTag)
+
                         Button {
-                            toggleSelection(profile, in: &draft.selectedNeuroProfiles)
+                            toggleSelection(profileTag, in: &draft.selectedNeuroProfiles)
                         } label: {
                             HStack(spacing: 4) {
                                 if isSelected {
                                     Image(systemName: "checkmark")
                                         .font(.caption.weight(.bold))
                                 }
-                                Text(profile)
+                                Text(profileTag.name)
                                     .font(.caption.weight(.medium))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.8)
@@ -221,13 +240,13 @@ struct NouveauProfilView: View {
                             .padding(.vertical, 8)
                             .background(
                                 isSelected
-                                ? Color(red: 0.76, green: 0.84, blue: 0.96)
-                                : Color(red: 0.95, green: 0.94, blue: 0.91)
+                                        ? profileTag.color
+                                        : Color(red: 0.95, green: 0.94, blue: 0.91)
                             )
                             .foregroundStyle(
                                 isSelected
-                                ? Color(red: 0.16, green: 0.36, blue: 0.68)
-                                : .primary
+                                    ? .white
+                                    : .primary
                             )
                             .clipShape(RoundedRectangle(cornerRadius: 10))
                         }
@@ -237,13 +256,13 @@ struct NouveauProfilView: View {
             }
         }
     }
-    
+
     // MARK: - 4. Dispositifs et aménagements en classe
-    
+
     private var dispositifsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionHeader("DISPOSITIFS ET AMÉNAGEMENTS EN CLASSE")
-            
+
             cardContainer {
                 VStack(alignment: .leading, spacing: 14) {
                     Toggle(isOn: $draft.quietSpaceAndExtraTime) {
@@ -256,9 +275,9 @@ struct NouveauProfilView: View {
                         }
                     }
                     .tint(Color(red: 0.24, green: 0.56, blue: 0.45))
-                    
+
                     Divider()
-                    
+
                     Toggle(isOn: $draft.voiceSynthesisAndAudio) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Synthèse vocale & supports audio")
@@ -269,15 +288,15 @@ struct NouveauProfilView: View {
                         }
                     }
                     .tint(Color(red: 0.24, green: 0.56, blue: 0.45))
-                    
+
                     Divider()
-                    
+
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Text("Accompagnement AESH")
                                 .font(.subheadline.weight(.semibold))
                             Spacer()
-                            Text("\(Int(draft.aeshHoursPerWeek))h / semaine (75%)")
+                            Text("\(Int(draft.aeshHoursPerWeek))h / semaine")
                                 .font(.caption.weight(.semibold))
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
@@ -285,10 +304,10 @@ struct NouveauProfilView: View {
                                 .foregroundStyle(Color(red: 0.18, green: 0.42, blue: 0.72))
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                         }
-                        
+
                         Slider(value: $draft.aeshHoursPerWeek, in: 0...24, step: 1)
                             .tint(Color(red: 0.20, green: 0.48, blue: 0.78))
-                        
+
                         HStack {
                             Text("0h (Autonome)")
                             Spacer()
@@ -299,9 +318,9 @@ struct NouveauProfilView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     }
-                    
+
                     Divider()
-                    
+
                     HStack {
                         Text("Taille de police recommandée")
                             .font(.subheadline.weight(.semibold))
@@ -317,161 +336,161 @@ struct NouveauProfilView: View {
             }
         }
     }
-    
+
     // MARK: - 5. Notes & bouton de création
-        
-        private var notesAndFooterSection: some View {
-            VStack(alignment: .leading, spacing: 14) {
-                sectionHeader("NOTES")
-                
-                cardContainer {
-                    VStack(alignment: .leading, spacing: 12) {
-                        TextEditor(text: $draft.note)
-                            .frame(minHeight: 110)
-                            .padding(8)
-                            .scrollContentBackground(.hidden)
-                            .background(inputBackground)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                        
-                        // List Tags de vigilance
-                        Menu {
-                            ForEach(NewProfileFormDraft.presetProblemTags, id: \.self) { tag in
-                                let isAlreadyAdded = draft.problemTags.contains(tag)
-                                Button {
-                                    draft.addTag(tag)
-                                } label: {
-                                    if isAlreadyAdded {
-                                        Label(tag, systemImage: "checkmark")
-                                    } else {
-                                        Text(tag)
-                                    }
+
+    private var notesAndFooterSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            sectionHeader("NOTES")
+
+            cardContainer {
+                VStack(alignment: .leading, spacing: 12) {
+                    TextEditor(text: $draft.note)
+                        .frame(minHeight: 110)
+                        .padding(8)
+                        .scrollContentBackground(.hidden)
+                        .background(inputBackground)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+
+                    // List Tags de vigilance
+                    Menu {
+                        ForEach(NewProfileFormDraft.presetProblemTags, id: \.self) { tag in
+                            let isAlreadyAdded = draft.problemTags.contains(tag)
+                            Button {
+                                draft.addTag(tag)
+                            } label: {
+                                if isAlreadyAdded {
+                                    Label(tag, systemImage: "checkmark")
+                                } else {
+                                    Text(tag)
                                 }
                             }
-                        } label: {
-                            HStack {
-                                Image(systemName: "tag")
-                                    .foregroundStyle(Color(red: 0.24, green: 0.56, blue: 0.45))
-                                Text("Tags de vigilance")
-                                    .font(.caption.weight(.medium))
-                                    .foregroundStyle(.primary)
-                                Spacer()
-                                Image(systemName: "chevron.down")
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundStyle(.secondary)
-                            }
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 9)
+                        }
+                    } label: {
+                        HStack {
+                            Image(systemName: "tag")
+                                .foregroundStyle(Color(red: 0.24, green: 0.56, blue: 0.45))
+                            Text("Tags de vigilance")
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "chevron.down")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 9)
+                        .background(inputBackground)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                    }
+
+                    // Nouveau tag (20 caractères + bouton ajouter)
+                    HStack(spacing: 8) {
+                        TextField("Nouveau tag (20 caractères)", text: $draft.customTagInput)
+                            .font(.caption)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 7)
                             .background(inputBackground)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
-                        }
-                        
-                        // Nouveau tag (20 caractères + button ajouter
-                        HStack(spacing: 8) {
-                            TextField("Nouveau tag (20 caractères)", text: $draft.customTagInput)
-                                .font(.caption)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 7)
-                                .background(inputBackground)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                                .onChange(of: draft.customTagInput) { _, newValue in
-                                    if newValue.count > NewProfileFormDraft.maxTagLength {
-                                        draft.customTagInput = String(newValue.prefix(NewProfileFormDraft.maxTagLength))
-                                    }
+                            .onChange(of: draft.customTagInput) { _, newValue in
+                                if newValue.count > NewProfileFormDraft.maxTagLength {
+                                    draft.customTagInput = String(newValue.prefix(NewProfileFormDraft.maxTagLength))
                                 }
-                                .onSubmit {
-                                    draft.addCustomTag()
-                                }
-                            
-                            Button("ajouter") {
+                            }
+                            .onSubmit {
                                 draft.addCustomTag()
                             }
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(Color(red: 0.24, green: 0.56, blue: 0.45))
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
+
+                        Button("ajouter") {
+                            draft.addCustomTag()
                         }
-                        
-                        // Tegs, delete
-                        if !draft.problemTags.isEmpty {
-                            TagFlowLayout(spacing: 8) {
-                                ForEach(draft.problemTags, id: \.self) { tag in
-                                    HStack(spacing: 6) {
-                                        Text(tag)
-                                            .font(.caption.weight(.medium))
-                                        
-                                        Button {
-                                            draft.removeTag(tag)
-                                        } label: {
-                                            Image(systemName: "xmark.circle.fill")
-                                                .font(.caption2)
-                                        }
-                                        .buttonStyle(.plain)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(Color(red: 0.24, green: 0.56, blue: 0.45))
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                    }
+
+                    // Tags ajoutés + suppression
+                    if !draft.problemTags.isEmpty {
+                        TagFlowLayout(spacing: 8) {
+                            ForEach(draft.problemTags, id: \.self) { tag in
+                                HStack(spacing: 6) {
+                                    Text(tag)
+                                        .font(.caption.weight(.medium))
+
+                                    Button {
+                                        draft.removeTag(tag)
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .font(.caption2)
                                     }
-                                    .foregroundStyle(Color(red: 0.16, green: 0.36, blue: 0.68))
-                                    .padding(.horizontal, 10)
-                                    .padding(.vertical, 6)
-                                    .background(Color(red: 0.76, green: 0.84, blue: 0.96))
-                                    .clipShape(Capsule())
+                                    .buttonStyle(.plain)
                                 }
+                                .foregroundStyle(Color(red: 0.16, green: 0.36, blue: 0.68))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(Color(red: 0.76, green: 0.84, blue: 0.96))
+                                .clipShape(Capsule())
                             }
                         }
                     }
                 }
-                
-                cardContainer {
-                    Toggle(isOn: $draft.needsHelp) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.red)
-                            Text("Besoin d'aide")
-                                .font(.subheadline.weight(.semibold))
-                        }
-                    }
-                    .tint(Color(red: 0.24, green: 0.56, blue: 0.45))
-                }
-                
-                Button {
-                    saveProfile()
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "person.badge.plus")
-                        Text("Créer la fiche élève")
-                            .fontWeight(.semibold)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-                    .foregroundStyle(.white)
-                    .background(Color(red: 0.26, green: 0.44, blue: 0.72))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                }
-                
-                Text("Conforme RGPD Éducation Nationale & Secret Professionnel Partagé")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .center)
             }
+
+            cardContainer {
+                Toggle(isOn: $draft.needsHelp) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.red)
+                        Text("Besoin d'aide")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                }
+                .tint(Color(red: 0.24, green: 0.56, blue: 0.45))
+            }
+
+            Button {
+                saveProfile()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "person.badge.plus")
+                    Text("Créer la fiche élève")
+                        .fontWeight(.semibold)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+                .foregroundStyle(.white)
+                .background(Color(red: 0.26, green: 0.44, blue: 0.72))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
+
+            Text("Conforme RGPD Éducation Nationale & Secret Professionnel Partagé")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .center)
         }
-    
+    }
+
     // MARK: - Helpers & SwiftData Save
-    
+
     private var inputBackground: Color {
         Color(red: 0.94, green: 0.93, blue: 0.89)
     }
-    
+
     private func sectionHeader(_ title: String) -> some View {
         Text(title)
             .font(.caption.weight(.bold))
             .foregroundStyle(.secondary)
     }
-    
+
     private func fieldLabel(_ title: String) -> some View {
         Text(title)
             .font(.caption2.weight(.semibold))
             .foregroundStyle(.secondary)
     }
-    
+
     private func cardContainer<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         content()
             .padding(14)
@@ -479,27 +498,31 @@ struct NouveauProfilView: View {
             .background(Color.white.opacity(0.85))
             .clipShape(RoundedRectangle(cornerRadius: 16))
     }
-    
-    private func toggleSelection(_ item: String, in set: inout Set<String>) {
+
+    private func toggleSelection<T: Hashable>(_ item: T, in set: inout Set<T>) {
         if set.contains(item) {
             set.remove(item)
         } else {
             set.insert(item)
         }
     }
-    
-    private func iconForSubject(_ subject: String) -> String {
+
+    private func iconForSubject(_ subject: tags) -> String {
         switch subject {
-        case "Mathématiques": return "function"
-        case "Physique": return "atom"
-        case "Chimie": return "flask"
-        case "Histoire-Géographie": return "globe.europe.africa"
-        case "SVT (Biologie & Géologie)": return "leaf"
-        case "Français": return "text.book.closed"
-        default: return "bubble.left.and.bubble.right"
+        case .maths: return "function"
+        case .physique: return "atom"
+        case .chimie: return "flask"
+        case .histoire, .geographie: return "globe.europe.africa"
+        case .svt: return "leaf"
+        case .francais: return "text.book.closed"
+        case .anglais, .espagnol, .allemand, .chinois: return "bubble.left.and.bubble.right"
+        case .eps: return "figure.run"
+        case .arts: return "paintpalette"
+        case .musique: return "music.note"
+        default: return "book.closed"
         }
     }
-    
+
     private struct TagFlowLayout: Layout {
         var spacing: CGFloat = 8
 
@@ -549,36 +572,34 @@ struct NouveauProfilView: View {
             }
         }
     }
-    
+
     private func saveProfile() {
         let trimmedFirst = draft.firstName.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedLast = draft.lastName.trimmingCharacters(in: .whitespacesAndNewlines)
-        
+
         if trimmedFirst.isEmpty || trimmedLast.isEmpty {
             validationMessage = "Veuillez renseigner au moins le prénom et le nom de l'élève avant de créer la fiche."
             showValidationAlert = true
             return
         }
-        
+
         draft.firstName = trimmedFirst
         draft.lastName = trimmedLast
-        
+
         let newStudent = draft.makeStudentProfil()
         modelContext.insert(newStudent)
-        
+
         withAnimation {
             showSavedBanner = true
         }
-        
+
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             dismiss()
         }
     }
 }
-    
-    #Preview {
-               NouveauProfilView()
-                  .modelContainer(for:
-                                    StudentProfil.self, inMemory: true)
-          }
-  
+
+#Preview {
+    NouveauProfilView()
+        .modelContainer(for: StudentProfil.self, inMemory: true)
+}

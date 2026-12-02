@@ -1,29 +1,29 @@
+
+//NewProfileFormDraft.swift
+
+
+
 import Foundation
 import SwiftData
+import SwiftUI
 
 struct NewProfileFormDraft {
+ 
     // 1. (Identité de l'élève)
     var firstName: String = ""
     var lastName: String = ""
     var age: Int = 14
-    var grade: String = "4ème C"
+    var grade: String = Grades.quatriemeC.name
     var role: String = Roles.student.name
     var photoData: Data? = nil
     
+  
     // 2. (Matières avec aménagements requis)
-    var selectedSubjects: Set<String> = [
-        "Mathématiques",
-        "Physique",
-        "SVT (Biologie & Géologie)",
-        "Langues vivantes (LV1/LV2)"
-    ]
-
+    var selectedSubjects: Set<tags> = [.maths, .physique, .svt, .anglais]
+       
 
     // 3. (Profil neurodiversity & particularités)
-    var selectedNeuroProfiles: Set<String> = [
-        "HPI",
-        "Autre particularité"
-    ]
+    var selectedNeuroProfiles: Set<tags> = [.hpi, .autreParticularite]
 
     // 4. (Dispositifs et aménagements en classe)
     var quietSpaceAndExtraTime: Bool = true
@@ -39,34 +39,6 @@ struct NewProfileFormDraft {
 
     static let maxTagLength = 20
 
-    // Listes d'options prêtes à l'emploi pour l'écran
-    static let availableGrades: [String] = [
-        "6ème", "5ème", "4ème C", "3ème",
-        Grades.second.name, Grades.premiere.name, Grades.terminale.name
-    ]
-
-    static let availableSubjects: [String] = [
-        "Mathématiques",
-        "Physique",
-        "Chimie",
-        "Histoire-Géographie",
-        "SVT (Biologie & Géologie)",
-        "Français",
-        "Langues vivantes (LV1/LV2)"
-    ]
-
-    static let neuroProfiles: [String] = [
-        "DYS (Dyslexie, Dyspraxie...)",
-        "TDAH",
-        "Trouble de l'attention",
-        "HPI",
-        "Trouble du langage oral",
-        "AESH",
-        "Particularité sensorielle",
-        "Coordination",
-        "Anxiété scolaire",
-        "Autre particularité"
-    ]
 
     // Tags de vigilance ( 20 caractères max)
     static let presetProblemTags: [String] = [
@@ -87,6 +59,8 @@ struct NewProfileFormDraft {
         "Évaluation adaptée"
     ]
 
+    
+    //nettoie le texte saisi (supprime les espaces inutiles), limite sa longueur à 20 caractères maximum, vérifie qu'il n'existe pas déjà (sans tenir compte des majuscules ni des accents) et l'ajoute à la liste problemTags
     mutating func addTag(_ rawTag: String) {
         let trimmed = rawTag.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
@@ -100,47 +74,53 @@ struct NewProfileFormDraft {
         problemTags.append(limited)
     }
 
+    
+    //ajoute le tag personnalisé saisi dans le champ customTagInput via addTag, puis réinitialise le champ de saisie à vide
     mutating func addCustomTag() {
         addTag(customTagInput)
         customTagInput = ""
     }
 
+    
+    //supprime le tag sélectionné de la liste problemTags
     mutating func removeTag(_ tag: String) {
         problemTags.removeAll { $0 == tag }
     }
 
     // Construit StudentProfil à partir du modèle Data.swift existant, sans modifier Data.swift.
     func makeStudentProfil() -> StudentProfil {
-        let subjectsSummary = selectedSubjects.isEmpty
-            ? "Aucune matière"
-            : selectedSubjects.sorted().joined(separator: ", ")
+            let subjectsSummary = selectedSubjects.isEmpty
+                ? "Aucune matière"
+                : selectedSubjects.map(\.name).sorted().joined(separator: ", ")
 
-        var extraDetails: [String] = []
-        if !selectedNeuroProfiles.isEmpty {
-            extraDetails.append("Profils: \(selectedNeuroProfiles.sorted().joined(separator: ", "))")
+            var extraDetails: [String] = []
+            if !selectedNeuroProfiles.isEmpty {
+                let neuroNames = selectedNeuroProfiles.map(\.name).sorted().joined(separator: ", ")
+                extraDetails.append("Profils: \(neuroNames)")
+            }
+            if !problemTags.isEmpty {
+                extraDetails.append("Tags: \(problemTags.joined(separator: ", "))")
+            }
+            extraDetails.append("AESH: \(Int(aeshHoursPerWeek))h/sem")
+            extraDetails.append("Police: \(recommendedFontSize)pt")
+            if quietSpaceAndExtraTime { extraDetails.append("Espace calme & tiers-temps") }
+            if voiceSynthesisAndAudio { extraDetails.append("Synthèse vocale") }
+            if needsHelp { extraDetails.append("Besoin d'aide") }
+
+            let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
+            let combinedNote = ([trimmedNote] + extraDetails)
+                .filter { !$0.isEmpty }
+                .joined(separator: " | ")
+
+            return StudentProfil(
+                firstName: firstName.trimmingCharacters(in: .whitespacesAndNewlines),
+                lastName: lastName.trimmingCharacters(in: .whitespacesAndNewlines),
+                age: age,
+                grade: grade,
+                role: role,
+                subject: subjectsSummary,
+                note: combinedNote,
+                needsHelp: needsHelp
+            )
         }
-        if !problemTags.isEmpty {
-            extraDetails.append("Tags: \(problemTags.joined(separator: ", "))")
-        }
-        extraDetails.append("AESH: \(Int(aeshHoursPerWeek))h/sem")
-        extraDetails.append("Police: \(recommendedFontSize)pt")
-        if quietSpaceAndExtraTime { extraDetails.append("Espace calme & tiers-temps") }
-        if voiceSynthesisAndAudio { extraDetails.append("Synthèse vocale") }
-        if needsHelp { extraDetails.append("Besoin d'aide") }
-
-        let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        let combinedNote = ([trimmedNote] + extraDetails)
-            .filter { !$0.isEmpty }
-            .joined(separator: " | ")
-
-        return StudentProfil(
-            firstName: firstName.trimmingCharacters(in: .whitespacesAndNewlines),
-            lastName: lastName.trimmingCharacters(in: .whitespacesAndNewlines),
-            age: age,
-            grade: grade,
-            role: role,
-            subject: subjectsSummary,
-            note: combinedNote
-        )
     }
-}
