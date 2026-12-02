@@ -13,12 +13,12 @@ import SwiftUI
     var firstName : String
     var lastName : String
     var age : Int
-    var grade : String //Grades
-    var role : String //Roles
+    var grade : Grades
+    var role : Roles
     var subject : String
     var note : String
     
-    init(firstName: String, lastName: String, age: Int, grade: String /*Grades*/, role : String /*Roles*/, subject : String, note : String) {
+    init(firstName: String, lastName: String, age: Int, grade:  Grades, role :  Roles, subject : String, note : String) {
         self.firstName = firstName
         self.lastName = lastName
         self.age = age
@@ -29,11 +29,15 @@ import SwiftUI
     }
 }
 
-var students : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade: "" /*.premiere*/ , role: "" /*.student*/ , subject: "Anglais", note: "Élèves sérieuse et demandeur de travail")]
+var students : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail"),
+                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail"),
+                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail"),
+                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail"),
+                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail")]
 
-var teachers : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade: "" /*.premiere*/ , role: "" /*.student*/ , subject: "Anglais", note: "Élèves sérieuse et demandeur de travail")]
+var teachers : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail")]
 
-var assistants : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade: "" /*.premiere*/ , role: "" /*.student*/ , subject: "Anglais", note: "Élèves sérieuse et demandeur de travail")]
+var assistants : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail")]
 
 
 
@@ -71,7 +75,7 @@ enum Roles : Codable {
     }
 }
 
-enum tags: String, CaseIterable, Hashable{
+enum tags: String, CaseIterable, Hashable, Codable {
     case maths, francais, physique, chimie, anglais, svt, eps, arts, musique, histoire, geographie, espagnol, allemand, chinois, dys, AESH, anxiete, coordination, troubleAttention, troubleOral, TDAH, autisme
     
     var name: String{
@@ -143,7 +147,7 @@ struct Posts: Hashable{
     var isLiked: Bool
 }
 
-var user1 = StudentProfil(firstName: "Oscar", lastName: "Piastri", age: 25, grade: "Mclaren", role: "Pilote", subject: "Formule1", note: "Podium dernier GP")
+var user1 = StudentProfil(firstName: "Oscar", lastName: "Piastri", age: 25, grade: .premiere, role: .assistant, subject: "anglais", note: "Podium dernier GP")
 
 var posts = [
     Posts(user: user1, textPost: """
