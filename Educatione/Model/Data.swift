@@ -16,8 +16,9 @@ import SwiftData
     var role : String //Roles
     var subject : String
     var note : String
+    var image : String
     
-    init(firstName: String, lastName: String, age: Int, grade: String /*Grades*/, role : String /*Roles*/, subject : String, note : String) {
+    init(firstName: String, lastName: String, age: Int, grade: String /*Grades*/, role : String /*Roles*/, subject : String, note : String, image : String) {
         self.firstName = firstName
         self.lastName = lastName
         self.age = age
@@ -25,14 +26,15 @@ import SwiftData
         self.role = role
         self.subject = subject
         self.note = note
+        self.image = image
     }
 }
 
-var students : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade: "" /*.premiere*/ , role: "" /*.student*/ , subject: "Anglais", note: "Élèves sérieuse et demandeur de travail")]
+var students : [StudentProfil] = [StudentProfil(firstName: "Lucas", lastName: "Dubont", age: 17, grade: "Eleve" /*.premiere*/ , role: "" /*.student*/ , subject: "Anglais", note: "Élèves sérieuse et demandeur de travail", image: "eleve")]
 
-var teachers : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade: "" /*.premiere*/ , role: "" /*.student*/ , subject: "Anglais", note: "Élèves sérieuse et demandeur de travail")]
+var teachers : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 38, grade: "Prof" /*.premiere*/ , role: "" /*.student*/ , subject: "Anglais", note: "Professeur d'anglais et principal Terminal B ", image: "prof")]
 
-var assistants : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade: "" /*.premiere*/ , role: "" /*.student*/ , subject: "Anglais", note: "Élèves sérieuse et demandeur de travail")]
+var assistants : [StudentProfil] = [StudentProfil(firstName: "Anne", lastName: "Hulo", age: 35, grade: "AESH" /*.premiere*/ , role: "" /*.student*/ , subject: "Anglais", note: "Personnel chargé de l'aide humaine pour favoriser l'autonomie et la scolarisation", image: "aesh")]
 
 
 

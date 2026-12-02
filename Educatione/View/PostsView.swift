@@ -166,7 +166,7 @@ struct Posts: Hashable{
     var isLiked: Bool
 }
 
-var user1 = StudentProfil(firstName: "Oscar", lastName: "Piastri", age: 25, grade: "Mclaren", role: "Pilote", subject: "Formule1", note: "Podium dernier GP")
+var user1 = StudentProfil(firstName: "Oscar", lastName: "Piastri", age: 25, grade: "Mclaren", role: "Pilote", subject: "Formule1", note: "Podium dernier GP", image: "eleve")
 
 var posts = [
     Posts(user: user1, textPost: """
