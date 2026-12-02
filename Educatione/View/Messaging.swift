@@ -1,88 +1,131 @@
+
 import SwiftUI
 
 struct Messaging: View {
+
+    var statu: [StudentProfil] {
+        students + teachers + assistants
+    }
+
     @State private var search = ""
+
+    // Filtrer les utilisateurs selon la recherche
+    var filteredUsers: [StudentProfil] {
+        if search.isEmpty {
+            return statu
+        } else {
+            return statu.filter {
+                "\($0.firstName) \($0.lastName)"
+                    .localizedCaseInsensitiveContains(search)
+            }
+        }
+    }
+
     var body: some View {
-        NavigationStack{
-            VStack{
+     
+        
+        NavigationStack {
+            ZStack{
+                Color.background
+                    .ignoresSafeArea()
+            
+            VStack(spacing: 20) {
+                
+                
+                // TITRE
                 Text("Messagerie")
                     .font(.largeTitle)
                     .bold()
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
+                    .padding(.horizontal)
                 
+                // BARRE DE RECHERCHE
                 HStack {
-                    Image(systemName: "magnifyingglass")
                     
-                    TextField("Search", text: $search)
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.gray)
+                    
+                    TextField("Rechercher", text: $search)
                     
                     Image(systemName: "mic")
+                        .foregroundStyle(.gray)
                 }
                 .padding()
-                .background(.white)
+                .background(Color(.systemGray6))
                 .clipShape(Capsule())
-            }
-            
-            Spacer()
-            
-            ScrollView {
-                VStack(spacing: 15) {
-                    HStack(spacing: 12) {
+                .padding(.horizontal)
+                
+                // LISTE DES CONTACTS
+                ScrollView {
+                    
+                    VStack(spacing: 15) {
                         
-                        // PHOTO
-                        Image("pp")
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: 65, height: 65)
-                            .clipShape(Circle())
-                            .overlay(alignment: .bottomTrailing) {
-                                Circle()
-                                    .fill(.green)
-                                    .frame(width: 13, height: 13)
+                        ForEach(filteredUsers) { student in
+                            
+                            HStack(spacing: 12) {
+                                
+                                // PHOTO
+                                Image(student.image)
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 60, height: 60)
+                                    .clipShape(Circle())
+                                    .overlay(alignment: .bottomTrailing) {
+                                        Circle()
+                                            .fill(.green)
+                                            .frame(width: 13, height: 13)
+                                            .overlay {
+                                                Circle()
+                                                    .stroke(.white, lineWidth: 2)
+                                            }
+                                    }
+                                
+                                // NOM ET ROLE
+                                VStack(alignment: .leading, spacing: 5) {
+                                    
+                                    Text("\(student.firstName) \(student.lastName)")
+                                        .font(.headline)
+                                        .bold()
+                                    
+                                    Text(student.grade)
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                }
+                                
+                                Spacer()
+                                
+                                // TELEPHONE
+                                Button {
+                                    // Ajouter la fonction d'appel ici
+                                } label: {
+                                    Image(systemName: "phone")
+                                        .font(.title2)
+                                        .foregroundStyle(.blue)
+                                }
+                                
+                                // MESSAGE PRIVÉ
+                                NavigationLink {
+                                    msgPrivate(student: student)
+                                } label: {
+                                    Image(systemName: "message")
+                                        .font(.title2)
+                                        .foregroundStyle(.blue)
+                                }
                             }
-                        
-                        // NOM ET ROLE
-                        VStack(alignment: .leading) {
-                            // name user
-                            Text("Nom Prénom")
-                                .font(.title2)
-                                .bold()
-                            // role
-                            Text("éléve ou prof ")
+                            .padding()
+                            .background(Color(.systemGray5))
+                            .clipShape(RoundedRectangle(cornerRadius: 20))
                         }
-                        Spacer()
-                        // TELEPHONE
-                        Button {
-                            // Appel à ajouter
-                        } label: {
-                            Image(systemName: "phone")
-                                .font(.title2)
-                                .foregroundStyle(.blue)
-                        }
-                        
-                        // Info
-                        NavigationLink {
-                            msgPrivate()
-                                // message privrer
-                            } label: {
-                                Image(systemName: "message")
-                                    .font(.title2)
-                                    .foregroundStyle(.blue)
-                            }
                     }
+                    .padding()
                 }
-                .padding()
-                .background(Color(.systemGray5))
-                .clipShape(RoundedRectangle(cornerRadius: 35))
             }
-            
-
-            
-            // NavigationStack
+            .padding(.top)
         }
-        // body
+    }
     }
 }
+
 #Preview {
     Messaging()
 }

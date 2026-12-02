@@ -151,4 +151,5 @@ struct DrinksSelectionFilter: View {
     PostsView()
 }
 
+var user1 = StudentProfil(firstName: "Oscar", lastName: "Piastri", age: 25, grade: "Mclaren", role: "Pilote", subject: "Formule1", note: "Podium dernier GP", image: "eleve")
 

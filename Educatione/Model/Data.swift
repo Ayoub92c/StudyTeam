@@ -18,8 +18,9 @@ import SwiftUI
     var subject : String
     var note : String
     var needsHelp : Bool //si l'élève a besoin d'aide
+    var image : String
     
-    init(firstName: String, lastName: String, age: Int, grade:  Grades, role :  Roles, subject : String, note : String, needsHelp : Bool = false) {
+    init(firstName: String, lastName: String, age: Int, grade:  Grades, role :  Roles, subject : String, note : String, needsHelp : Bool = false, image : String) {
         self.firstName = firstName
         self.lastName = lastName
         self.age = age
@@ -28,6 +29,7 @@ import SwiftUI
         self.subject = subject
         self.note = note
         self.needsHelp = needsHelp //besoin d'aide
+        self.image = image
     }
 }
 
