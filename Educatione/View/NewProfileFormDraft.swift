@@ -6,12 +6,12 @@ struct NewProfileFormDraft {
     var firstName: String = ""
     var lastName: String = ""
     var age: Int = 14
-    var grade: String = "4ème C"
-    var role: String = Roles.student.name
+    var grade: Grades = .premiere
+    var role: Roles = .assistant
     var hasPhoto: Bool = false
 
     // 2. (Matières avec aménagements requis)
-    var selectedSubjects: Set<String> = [
+    var selectedSubjects: Set<String> /*tags*/ = [
         "Mathématiques",
         "Physique",
         "SVT (Biologie & Géologie)",
