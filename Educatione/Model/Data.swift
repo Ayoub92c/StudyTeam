@@ -33,15 +33,15 @@ import SwiftUI
     }
 }
 
-var students : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail"),
-                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail"),
-                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail"),
-                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail"),
-                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail")]
+var students : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: ""),
+                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: ""),
+                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "eleve"),
+                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: ""),
+                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "")]
 
-var teachers : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail")]
+var teachers : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "")]
 
-var assistants : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail")]
+var assistants : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "")]
 
 
 
@@ -165,7 +165,7 @@ struct Posts: Hashable{
     var isLiked: Bool
 }
 
-var user1 = StudentProfil(firstName: "Oscar", lastName: "Piastri", age: 25, grade: .premiere, role: .assistant, subject: "anglais", note: "Podium dernier GP")
+var user1 = StudentProfil(firstName: "Oscar", lastName: "Piastri", age: 25, grade: .premiere, role: .assistant, subject: "anglais", note: "Podium dernier GP", image: "")
 
 var posts = [
     Posts(user: user1, textPost: """

@@ -34,14 +34,14 @@ struct msgPrivate: View {
                             .font(.title2)
                             .bold()
 
-                        Text(student.role)
+                        Text(student.role.name)
                             .font(.subheadline)
                     }
 
                     Spacer()
 
                     // GRADE
-                    Text(student.grade)
+                    Text(student.grade.name)
                         .font(.title3)
                 }
                 .padding()

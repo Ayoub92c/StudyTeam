@@ -17,6 +17,7 @@ struct NewProfileFormDraft {
     var role: Roles = .assistant
     var hasPhoto: Bool = false
     var photoData: Data? = nil
+    var image: String = ""
 
     var selectedSubjects: Set<tags> = [.maths, .physique, .svt, .anglais]
        
@@ -120,7 +121,8 @@ struct NewProfileFormDraft {
                 role: role,
                 subject: subjectsSummary,
                 note: combinedNote,
-                needsHelp: needsHelp
+                needsHelp: needsHelp,
+                image: image
             )
         }
     }

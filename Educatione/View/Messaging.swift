@@ -87,7 +87,7 @@ struct Messaging: View {
                                         .font(.headline)
                                         .bold()
                                     
-                                    Text(student.grade)
+                                    Text(student.grade.name)
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
                                 }
