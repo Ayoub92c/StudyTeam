@@ -143,17 +143,42 @@ struct NouveauProfilView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 10))
 
                     fieldLabel("CLASSE & COHORTE")
-                    Picker("Classe", selection: $draft.grade) {
+                    Menu {
                         ForEach(availableGrades, id: \.self) { item in
-                            Text(item).tag(item)
+                            Button {
+                                switch item {
+                                case Grades.sixieme.name: draft.grade = .sixieme
+                                case Grades.cinquieme.name: draft.grade = .cinquieme
+                                case Grades.quatriemeC.name: draft.grade = .quatriemeC
+                                case Grades.troisieme.name: draft.grade = .troisieme
+                                case Grades.second.name: draft.grade = .second
+                                case Grades.premiere.name: draft.grade = .premiere
+                                case Grades.terminale.name: draft.grade = .terminale
+                                default: break
+                                }
+                            } label: {
+                                if draft.grade.name == item {
+                                    Label(item, systemImage: "checkmark")
+                                } else {
+                                    Text(item)
+                                }
+                            }
                         }
+                    } label: {
+                        HStack {
+                            Text(draft.grade.name)
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Color.accentColor)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 12)
+                        .background(inputBackground)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
                     }
-                    .pickerStyle(.menu)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(inputBackground)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
                 }
             }
         }
