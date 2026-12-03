@@ -28,15 +28,15 @@ import SwiftUI
     }
 }
 
-var students : [StudentProfil] = [StudentProfil(firstName: "Sophie", lastName: "Dubois", age: 17, grade:  .premiere , role:  .teacher , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "Sophie", indicator: []),
-                                  StudentProfil(firstName: "Lucas", lastName: "Dubont", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "Lucas", indicator: []),
-                                  StudentProfil(firstName: "Lucia", lastName: "Caminos", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "Lucia", indicator: []),
-                                  StudentProfil(firstName: "Patrice", lastName: "Costa", age: 17, grade:  .premiere , role:  .teacher , subject: "Français", note: "Élèves sérieuse et demandeur de travail", image: "Patrice", indicator: []),
-                                  StudentProfil(firstName: "Anne", lastName: "Hulo", age: 17, grade:  .premiere , role:  .assistant , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "aesh", indicator: [])]
+var students : [StudentProfil] = [StudentProfil(firstName: "Sophie", lastName: "Dubois", age: 17, grade:  .premiere , role:  .teacher , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Sophie", indicator: []),
+                                  StudentProfil(firstName: "Lucas", lastName: "Dubont", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucas", indicator: []),
+                                  StudentProfil(firstName: "Lucia", lastName: "Caminos", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucia", indicator: []),
+                                  StudentProfil(firstName: "Patrice", lastName: "Costa", age: 17, grade:  .premiere , role:  .teacher , subject: .francais, note: "Élèves sérieuse et demandeur de travail", image: "Patrice", indicator: []),
+                                  StudentProfil(firstName: "Anne", lastName: "Hulo", age: 17, grade:  .premiere , role:  .assistant , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "aesh", indicator: [])]
 
-var teachers : [StudentProfil] = [StudentProfil(firstName: "Mathieu", lastName: "Didero", age: 17, grade:  .premiere , role:  .teacher , subject: "Maths", note: "Élèves sérieuse et demandeur de travail", image: "Mathieu", indicator: [])]
+var teachers : [StudentProfil] = [StudentProfil(firstName: "Mathieu", lastName: "Didero", age: 17, grade:  .premiere , role:  .teacher , subject: .maths, note: "Élèves sérieuse et demandeur de travail", image: "Mathieu", indicator: [])]
 
-var assistants : [StudentProfil] = [StudentProfil(firstName: "Enzo", lastName: "Lefebvre", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "Enzo", indicator: [])]
+var assistants : [StudentProfil] = [StudentProfil(firstName: "Enzo", lastName: "Lefebvre", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Enzo", indicator: [])]
 
 
 
