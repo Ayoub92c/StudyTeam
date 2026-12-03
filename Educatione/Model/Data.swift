@@ -28,11 +28,11 @@ import SwiftUI
     }
 }
 
-var students : [StudentProfil] = [StudentProfil(firstName: "Sophie", lastName: "Dubois", age: 17, grade:  .premiere , role:  .teacher , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Sophie", indicator: []),
-                                  StudentProfil(firstName: "Lucas", lastName: "Dubont", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucas", indicator: []),
+var students : [StudentProfil] = [StudentProfil(firstName: "Sophie", lastName: "Dubois", age: 17, grade:  .premiere , role:  .teacher , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Sophie", indicator: [.memoryProblem]),
+                                  StudentProfil(firstName: "Lucas", lastName: "Dubont", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucas", indicator: [.goodComprehension]),
                                   StudentProfil(firstName: "Lucia", lastName: "Caminos", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucia", indicator: []),
                                   StudentProfil(firstName: "Patrice", lastName: "Costa", age: 17, grade:  .premiere , role:  .teacher , subject: .francais, note: "Élèves sérieuse et demandeur de travail", image: "Patrice", indicator: []),
-                                  StudentProfil(firstName: "Anne", lastName: "Hulo", age: 17, grade:  .premiere , role:  .assistant , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "aesh", indicator: [])]
+                                  StudentProfil(firstName: "Anne", lastName: "Hulo", age: 17, grade:  .premiere , role:  .assistant , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "aesh", indicator: [.goodComprehension, .concentrationDifficulty])]
 
 var teachers : [StudentProfil] = [StudentProfil(firstName: "Mathieu", lastName: "Didero", age: 17, grade:  .premiere , role:  .teacher , subject: .maths, note: "Élèves sérieuse et demandeur de travail", image: "Mathieu", indicator: [])]
 
@@ -161,6 +161,27 @@ enum StudentIndicator: Codable{
             return "Bonne compréhenion"
         case .concentrationDifficulty :
             return "Difficulté de concentration"
+        }
+    }
+    
+    var image: String {
+        switch self {
+        case .memoryProblem :
+            return "brain.head.profile"
+        case .goodComprehension :
+            return "checkmark"
+        case .concentrationDifficulty :
+            return "eye"
+        }
+    }
+    var color: Color {
+        switch self {
+        case .memoryProblem :
+            return .orange
+        case .goodComprehension :
+            return .green
+        case .concentrationDifficulty :
+            return .orange
         }
     }
 }

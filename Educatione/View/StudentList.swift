@@ -19,35 +19,47 @@ struct StudentList: View {
                                     
                                     Text("Tous (16)")
                                     
-                                }).buttonStyle(.borderedProminent)
+                                }).padding(10)
+                                    .background(.blue)
+                                    .clipShape(RoundedRectangle(cornerRadius: 20))
                                 
                                 Button(action: {}, label: {
                                     
                                     Text("HPI (1)")
                                     
-                                }).buttonStyle(.borderedProminent)
+                                }).padding(10)
+                                    .background(.blue)
+                                    .clipShape(RoundedRectangle(cornerRadius: 20))
                                 
                                 Button(action: {}, label: {
                                     
                                     Text("Besoin d'aide (16)")
                                     
-                                }).buttonStyle(.borderedProminent)
+                                }).padding(10)
+                                    .background(.blue)
+                                    .clipShape(RoundedRectangle(cornerRadius: 20))
                                 
                                 Button(action: {}, label: {
                                     
                                     Text("Besoin d'aide (16)")
                                     
-                                }).buttonStyle(.borderedProminent)
+                                }).padding(10)
+                                    .background(.blue)
+                                    .clipShape(RoundedRectangle(cornerRadius: 20))
                                 Button(action: {}, label: {
                                     
                                     Text("Besoin d'aide (16)")
                                     
-                                }).buttonStyle(.borderedProminent)
+                                }).padding(10)
+                                    .background(.blue)
+                                    .clipShape(RoundedRectangle(cornerRadius: 20))
                                 Button(action: {}, label: {
                                     
                                     Text("Besoin d'aide (16)")
                                     
-                                }).buttonStyle(.borderedProminent)
+                                }).padding(10)
+                                    .background(.blue)
+                                    .clipShape(RoundedRectangle(cornerRadius: 20))
 
                         }
                         .padding()
@@ -58,7 +70,11 @@ struct StudentList: View {
                         LazyVStack {
                             
                             ForEach(students, id: \.self) { students in
-                                StudentCard(studentCard: students)
+                                NavigationLink (destination: ProfilStudent(profilStudent: students), label: {
+                                    
+                                    StudentCard(studentCard: students)
+                                })
+                               
                             }
                            
                           
