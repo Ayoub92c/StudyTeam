@@ -89,40 +89,46 @@ struct NewProfileFormDraft {
     }
 
     // Construit StudentProfil à partir du modèle Data.swift existant, sans modifier Data.swift.
-//    func makeStudentProfil() -> StudentProfil {
-//            let subjectsSummary = selectedSubjects.isEmpty
-//                ? "Aucune matière"
-//                : selectedSubjects.map(\.name).sorted().joined(separator: ", ")
-//
-//            var extraDetails: [String] = []
-//            if !selectedNeuroProfiles.isEmpty {
-//                let neuroNames = selectedNeuroProfiles.map(\.name).sorted().joined(separator: ", ")
-//                extraDetails.append("Profils: \(neuroNames)")
-//            }
-//            if !problemTags.isEmpty {
-//                extraDetails.append("Tags: \(problemTags.joined(separator: ", "))")
-//            }
-//            extraDetails.append("AESH: \(Int(aeshHoursPerWeek))h/sem")
-//            extraDetails.append("Police: \(recommendedFontSize)pt")
-//            if quietSpaceAndExtraTime { extraDetails.append("Espace calme & tiers-temps") }
-//            if voiceSynthesisAndAudio { extraDetails.append("Synthèse vocale") }
-//            if needsHelp { extraDetails.append("Besoin d'aide") }
-//
-//            let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
-//            let combinedNote = ([trimmedNote] + extraDetails)
-//                .filter { !$0.isEmpty }
-//                .joined(separator: " | ")
-//
-//            return StudentProfil(
-//                firstName: firstName.trimmingCharacters(in: .whitespacesAndNewlines),
-//                lastName: lastName.trimmingCharacters(in: .whitespacesAndNewlines),
-//                age: age,
-//                grade: grade,
-//                role: role,
-//                subject: subjectsSummary,
-//                note: combinedNote,
-//                needsHelp: needsHelp,
-//                image: image
-//            )
-//        }
+        func makeStudentProfil() -> StudentProfil {
+        let subjectsSummary = selectedSubjects.isEmpty
+            ? "Aucune matière"
+            : selectedSubjects.map(\.name).sorted().joined(separator: ", ")
+
+        let primarySubject: Tags = selectedSubjects.first ?? .maths
+
+        var extraDetails: [String] = []
+        if !selectedSubjects.isEmpty {
+            extraDetails.append("Matières: \(subjectsSummary)")
+        }
+        if !selectedNeuroProfiles.isEmpty {
+            let neuroNames = selectedNeuroProfiles.map(\.name).sorted().joined(separator: ", ")
+            extraDetails.append("Profils: \(neuroNames)")
+        }
+        if !problemTags.isEmpty {
+            extraDetails.append("Tags: \(problemTags.joined(separator: ", "))")
+        }
+        extraDetails.append("AESH: \(Int(aeshHoursPerWeek))h/sem")
+        extraDetails.append("Police: \(recommendedFontSize)pt")
+        if quietSpaceAndExtraTime { extraDetails.append("Espace calme & tiers-temps") }
+        if voiceSynthesisAndAudio { extraDetails.append("Synthèse vocale") }
+        if needsHelp { extraDetails.append("Besoin d'aide") }
+
+        let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        let combinedNote = ([trimmedNote] + extraDetails)
+            .filter { !$0.isEmpty }
+            .joined(separator: " | ")
+
+        return StudentProfil(
+            firstName: firstName.trimmingCharacters(in: .whitespacesAndNewlines),
+            lastName: lastName.trimmingCharacters(in: .whitespacesAndNewlines),
+            age: age,
+            grade: grade,
+            role: role,
+            subject: primarySubject,
+            note: combinedNote,
+            needsHelp: needsHelp,
+            image: image,
+            indicator: []
+        )
+    }
     }
