@@ -1,10 +1,3 @@
-//
-//  Data.swift
-//  Educatione
-//
-//  Created by apprenant40 on 30/11/2026.
-//
-
 import Foundation
 import SwiftData
 import SwiftUI
@@ -35,15 +28,15 @@ import SwiftUI
     }
 }
 
-var students : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "", indicator: []),
-                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "", indicator: []),
-                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "eleve", indicator: []),
-                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "", indicator: []),
-                                  StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "", indicator: [])]
+var students : [StudentProfil] = [StudentProfil(firstName: "Sophie", lastName: "Dubois", age: 17, grade:  .premiere , role:  .teacher , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "Sophie", indicator: []),
+                                  StudentProfil(firstName: "Lucas", lastName: "Dubont", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "Lucas", indicator: []),
+                                  StudentProfil(firstName: "Lucia", lastName: "Caminos", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "Lucia", indicator: []),
+                                  StudentProfil(firstName: "Patrice", lastName: "Costa", age: 17, grade:  .premiere , role:  .teacher , subject: "Français", note: "Élèves sérieuse et demandeur de travail", image: "Patrice", indicator: []),
+                                  StudentProfil(firstName: "Anne", lastName: "Hulo", age: 17, grade:  .premiere , role:  .assistant , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "aesh", indicator: [])]
 
-var teachers : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "", indicator: [])]
+var teachers : [StudentProfil] = [StudentProfil(firstName: "Mathieu", lastName: "Didero", age: 17, grade:  .premiere , role:  .teacher , subject: "Maths", note: "Élèves sérieuse et demandeur de travail", image: "Mathieu", indicator: [])]
 
-var assistants : [StudentProfil] = [StudentProfil(firstName: "Stéphanie", lastName: "Hulo", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "", indicator: [])]
+var assistants : [StudentProfil] = [StudentProfil(firstName: "Enzo", lastName: "Lefebvre", age: 17, grade:  .premiere , role:  .student , subject: "anglais", note: "Élèves sérieuse et demandeur de travail", image: "Enzo", indicator: [])]
 
 
 
@@ -79,11 +72,11 @@ enum Roles : Codable {
     var name : String {
         switch self {
         case .teacher :
-            return "Professeur"
+            return "Prof"
         case .student :
             return "Élève"
         case .assistant :
-            return "Accompagnant"
+            return "AESH"
             
         }
     }
@@ -198,3 +191,12 @@ var posts = [
           """, datePost: Date.now, titlePost: "POKEMON ATTRAPEZ", tagsPost: [.maths,.AESH], isBookmarked: false, isLiked: false),
     
 ]
+
+struct Message: Identifiable {
+    var id = UUID()
+    var text: String
+    var date: Date
+    var isSentByMe: Bool
+}
+
+
