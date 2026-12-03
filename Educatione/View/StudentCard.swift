@@ -1,27 +1,30 @@
 import SwiftUI
 
 struct StudentCard: View {
+    
+    var studentCard : StudentProfil
+    
     var body: some View {
         
         VStack (alignment: .leading, spacing: 20) {
             
             HStack {
                 
-                Image(systemName: "person.crop.circle")
+                Image("eleve")
                     .resizable()
                     .scaledToFit()
-                    .frame(width : 50)
+                    .frame(width : 70)
                 
                 VStack(alignment: .leading) {
-                    Text("Stéphanie Hulo")
+                    Text("\(studentCard.firstName) \(studentCard.lastName)")
                         .bold()
                         .font(.title3)
                     HStack(spacing: 20) {
-                        Text("4ème C")
-                        Text("Anglais")
+                        Text(studentCard.grade.name)
+                        Text(studentCard.subject.name)
                     }
                     .padding(.bottom, 4)
-                    Text("Description, Description, Description, Description, Description, Description, Description, Description")
+                    Text(studentCard.note)
                         .font(.system(size : 10))
                         .foregroundStyle(.gray)
                 }
@@ -61,5 +64,5 @@ struct StudentCard: View {
 }
 
 #Preview {
-    StudentCard()
+    StudentCard(studentCard: students[0])
 }

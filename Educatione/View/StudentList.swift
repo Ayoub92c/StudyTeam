@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct StudentList: View {
+    
     var body: some View {
       
         NavigationStack {
@@ -55,13 +56,12 @@ struct StudentList: View {
                     ScrollView (.vertical, showsIndicators: false) {
                         
                         LazyVStack {
-                            StudentCard()
-                            StudentCard()
-                            StudentCard()
-                            StudentCard()
-                            StudentCard()
-                            StudentCard()
-                            StudentCard()
+                            
+                            ForEach(students, id: \.self) { students in
+                                StudentCard(studentCard: students)
+                            }
+                           
+                          
                         }
 
                     }

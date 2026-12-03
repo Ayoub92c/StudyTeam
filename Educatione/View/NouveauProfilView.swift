@@ -162,7 +162,7 @@ struct NouveauProfilView: View {
     // MARK: - 2. Matières avec aménagements requis
 
     private var subjectsSection: some View {
-        let subjects = tags.allCases.filter { $0.color == Color.subject }
+        let subjects = Tags.allCases.filter { $0.color == Color.subject }
 
         return VStack(alignment: .leading, spacing: 10) {
             sectionHeader("MATIÈRES AVEC AMÉNAGEMENTS REQUIS")
@@ -207,7 +207,7 @@ struct NouveauProfilView: View {
     // MARK: - 3. Profil neurodiversity & particularités
 
     private var neurodiversitySection: some View {
-        let neuroProfiles = tags.allCases.filter { $0.color == Color.special }
+        let neuroProfiles = Tags.allCases.filter { $0.color == Color.special }
         return  VStack(alignment: .leading, spacing: 10) {
             HStack {
                 sectionHeader("PROFIL NEURODIVERSITY & PARTICULARITÉS")
@@ -507,7 +507,7 @@ struct NouveauProfilView: View {
         }
     }
 
-    private func iconForSubject(_ subject: tags) -> String {
+    private func iconForSubject(_ subject: Tags) -> String {
         switch subject {
         case .maths: return "function"
         case .physique: return "atom"
@@ -586,8 +586,8 @@ struct NouveauProfilView: View {
         draft.firstName = trimmedFirst
         draft.lastName = trimmedLast
 
-        let newStudent = draft.makeStudentProfil()
-        modelContext.insert(newStudent)
+//        let newStudent = draft.makeStudentProfil()
+//        modelContext.insert(newStudent)
 
         withAnimation {
             showSavedBanner = true

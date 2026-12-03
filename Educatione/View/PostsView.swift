@@ -17,7 +17,7 @@ struct PostsView: View {
                     HStack{
                         ScrollView(.horizontal, showsIndicators: false){
                             HStack{
-                                ForEach(tags.allCases, id: \.self){tag in
+                                ForEach(Tags.allCases, id: \.self){tag in
                                     Button{
                                         //viewModel.filterPokemon(type: type)
                                     } label: {
@@ -105,7 +105,7 @@ struct DrinksSelectionFilter: View {
     @Binding var showedPosts: [Posts]
     @State var titre = ""
     @State var contenu = ""
-    @State var postTag: [tags] = []
+    @State var postTag: [Tags] = []
     @State var columns = [
         GridItem(.flexible()),
         GridItem(.flexible()),
@@ -125,7 +125,7 @@ struct DrinksSelectionFilter: View {
                 .padding()
             
                 LazyVGrid(columns: columns, spacing: 10){
-                    ForEach(tags.allCases, id: \.self){tag in
+                    ForEach(Tags.allCases, id: \.self){tag in
                         VStack {
                             Text(tag.name).font(.default).foregroundStyle(.white)
                                 .bold()
