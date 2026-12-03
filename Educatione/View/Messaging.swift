@@ -23,7 +23,6 @@ struct Messaging: View {
 
     var body: some View {
      
-        
         NavigationStack {
             ZStack{
                 Color.background
@@ -87,34 +86,46 @@ struct Messaging: View {
                                         .font(.headline)
                                         .bold()
                                     
-                                    Text(student.grade.name)
+                                    Text(student.role.name)
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
                                 }
                                 
                                 Spacer()
                                 
-                                // TELEPHONE
-                                Button {
-                                    // Ajouter la fonction d'appel ici
-                                } label: {
-                                    Image(systemName: "phone")
-                                        .font(.title2)
-                                        .foregroundStyle(.blue)
-                                }
-                                
-                                // MESSAGE PRIVÉ
-                                NavigationLink {
-                                    msgPrivate(student: student)
-                                } label: {
-                                    Image(systemName: "message")
-                                        .font(.title2)
-                                        .foregroundStyle(.blue)
-                                }
-                            }
-                            .padding()
-                            .background(Color(.systemGray5))
-                            .clipShape(RoundedRectangle(cornerRadius: 20))
+                                // APPEL
+                                 Button {
+                                     // Ajouter la fonction d'appel ici
+                                 } label: {
+                                     Image(systemName: "phone")
+                                         .font(.title2)
+                                         .foregroundStyle(.blue)
+                                         .frame(width: 42, height: 42)
+                                         .background(.ultraThinMaterial)
+                                             .overlay {
+                                                 Circle()
+                                                     .stroke(Color.white.opacity(0.9))
+                                             }
+                                 }
+
+                                 // MESSAGE PRIVÉ
+                                 NavigationLink {
+                                     msgPrivate(student: student)
+                                 } label: {
+                                     Image(systemName: "message")
+                                         .font(.title2)
+                                         .foregroundStyle(.blue)
+                                         .frame(width: 42, height: 42)
+                                         .background(.ultraThinMaterial)
+                                             .overlay {
+                                                 Circle()
+                                                     .stroke(Color.white.opacity(0.9))
+                                             }
+                                 }
+                             }
+                             .padding()
+                             .background(Color(.systemGray5))
+                             .clipShape(RoundedRectangle(cornerRadius: 20))
                         }
                     }
                     .padding()
