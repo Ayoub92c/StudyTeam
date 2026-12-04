@@ -12,6 +12,25 @@ struct StudentList: View {
                 
                 VStack {
                     
+                    HStack {
+                        
+                        Text("Mes Élèves")
+                            .padding()
+                            .bold()
+                            .font(.largeTitle)
+
+                        Spacer()
+                        
+                        NavigationLink(destination: NouveauProfilView(), label: {
+                            Text("Ajouter")
+                                .bold()
+                            
+                        }).padding(10)
+                            .background(.gray)
+                            .clipShape(RoundedRectangle(cornerRadius: 20))
+                            .padding()
+                    }
+                    
                     ScrollView(.horizontal, showsIndicators: false) {
 
                             HStack {
@@ -82,7 +101,7 @@ struct StudentList: View {
 
                     }
                 }
-            }.navigationTitle("Mes Élèves")
+            }
         }
     }
 }

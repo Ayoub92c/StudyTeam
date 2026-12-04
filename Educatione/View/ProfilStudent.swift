@@ -27,14 +27,6 @@ struct ProfilStudent: View {
                     .bold()
                     .font(.title)
                 
-                
-                
-                
-                
-             
-                
-                
-                
             }
         }
     }

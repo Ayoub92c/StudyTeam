@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct PostsView: View {
+    
+    @State private var viewModel = ContentViewModel()
     @State var isLiked = false
     @State var isBookmarked = false
     @State var showedPosts = posts
@@ -19,12 +21,13 @@ struct PostsView: View {
                             HStack{
                                 ForEach(Tags.allCases, id: \.self){tag in
                                     Button{
-                                        //viewModel.filterPokemon(type: type)
+                                        viewModel.filterPosts(tag: tag)
+                                        showedPosts = viewModel.showedPosts
                                     } label: {
                                         Text(tag.name).font(.title3).foregroundStyle(.white)
                                             .bold()
                                             .padding(5)
-                                            .background(tag.color)
+                                            .background(tag.color.opacity(viewModel.showSelectedType(tag: tag)))
                                             .clipShape(RoundedRectangle(cornerRadius: 20))
                                     }
                                 }
@@ -40,11 +43,11 @@ struct PostsView: View {
                         ForEach(showedPosts, id: \.self){post in
                             VStack(alignment: .leading){
                                 HStack{
-                                    Image("pp").resizable().scaledToFit().frame(width: 40)
+                                    Image(post.user.image).resizable().scaledToFit().frame(width: 40)
                                     //Spacer()
                                     VStack(alignment: .leading){
                                         HStack{
-                                            Text("\(post.user.firstName)  \(post.user.lastName)").font(.caption).bold().foregroundStyle(.secondary)
+                                            Text("\(post.user.firstName) \(post.user.lastName)").font(.caption).bold().foregroundStyle(.secondary)
                                             Spacer()
                                             Text(post.datePost, format: .dateTime.day().month(.wide).year()).foregroundStyle(.secondary).font(.caption)
                                             
@@ -103,49 +106,115 @@ struct PostsView: View {
 struct DrinksSelectionFilter: View {
     @Binding var dismissModal: Bool
     @Binding var showedPosts: [Posts]
+    @State private var selectedTypes: Set<Tags> = []
+    @State var isTagSelected = [Bool](repeating: false, count: Tags.allCases.count)
     @State var titre = ""
     @State var contenu = ""
-    @State var postTag: [Tags] = []
     @State var columns = [
         GridItem(.flexible()),
         GridItem(.flexible()),
         GridItem(.flexible())
     ]
+    func showSelectedType(tag: Tags) -> Double{
+        if selectedTypes == [] || selectedTypes.contains(tag){
+            return 1.0
+        } else {
+            return 0.4
+        }
+    }
     var body: some View {
         VStack{
-            TextField("Titre du post", text: $titre)
+            TextField(" Titre du post", text: $titre)
                 .padding(5)
                 .background(Color.background)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .padding()
-            TextField("Votre contenu", text: $contenu)
+                .clipShape(RoundedRectangle(cornerRadius: 5))
+                .padding(.horizontal)
+            TextField(" Votre contenu", text: $contenu)
                 .padding(.bottom, 100)
                 .background(Color.background)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .padding()
+                .clipShape(RoundedRectangle(cornerRadius: 5))
+                .padding(.horizontal)
             
                 LazyVGrid(columns: columns, spacing: 10){
                     ForEach(Tags.allCases, id: \.self){tag in
                         VStack {
                             Text(tag.name).font(.default).foregroundStyle(.white)
                                 .bold()
-                                .padding(5)
-                                .background(tag.color.opacity(0.5))
+                                .padding(7)
+                                .background(tag.color.opacity(showSelectedType(tag: tag)))
                                 .clipShape(RoundedRectangle(cornerRadius: 20))
                         }.onTapGesture{
-                            postTag.append(tag)
+                            if selectedTypes.contains(tag) {
+                                selectedTypes.remove(tag)
+                            } else {
+                                selectedTypes.insert(tag)
+                            }
                         }
                     }
                 }.padding(.horizontal)
-            Button("Poster") {
-                showedPosts.append(Posts(user: user1, textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: postTag, isBookmarked: false, isLiked: false))
+            Button{
+                showedPosts.append(Posts(user: user1, textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: Array(selectedTypes), isBookmarked: false, isLiked: false))
+                posts.append(Posts(user: user1, textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: Array(selectedTypes), isBookmarked: false, isLiked: false))
+            } label:{
+                Text("Poster").font(.title3).foregroundStyle(.white)
+                    .bold()
+                    .padding(7)
+                    .background(Color.subject)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
             }
-            Button("Fermer") {
+            Button{
                 dismissModal.toggle()
+            }label:{
+                Text("Fermer").font(.title3).foregroundStyle(.white)
+                    .bold()
+                    .padding(7)
+                    .background(Color.subject.opacity(0.5))
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
             }
         }
     }
 }
+
+
+@Observable
+class ContentViewModel {
+
+    private var selectedTypes: Set<Tags> = []
+    var showedPosts: [Posts] = posts
+    private var filteredPosts: [Posts] = []
+    
+    func filterPosts(tag: Tags){
+        if selectedTypes.contains(tag) {
+            selectedTypes.remove(tag)
+        } else {
+            selectedTypes.insert(tag)
+        }
+        
+        if selectedTypes.isEmpty {
+            filteredPosts = posts
+        } else {
+            filteredPosts.removeAll()
+            filteredPosts = posts.filter { post in
+                        selectedTypes.isEmpty ||
+                selectedTypes.allSatisfy{ post.tagsPost.contains($0) }
+                    }
+
+        }
+        showedPosts = filteredPosts
+
+        print(selectedTypes)
+    }
+    
+    func showSelectedType(tag: Tags) -> Double{
+        if selectedTypes == [] || selectedTypes.contains(tag){
+            return 1.0
+        } else {
+            return 0.4
+        }
+    }
+    
+}
+
 
 #Preview {
     PostsView()

@@ -201,15 +201,15 @@ struct Posts: Hashable{
 var user1 = StudentProfil(firstName: "Oscar", lastName: "Piastri", age: 25, grade: .premiere, role: .assistant, subject: .anglais, note: "Podium dernier GP", image: "", indicator: [])
 
 var posts = [
-    Posts(user: user1, textPost: """
+    Posts(user: teachers[0], textPost: """
           Presque incapable de se déplacer, il s'accroche aux arbres en attendant son évolution. Sa coquille durcit progressivement tandis que son corps se transforme à l'intérieur.
           """, datePost: Date.now, titlePost: "POKEMON ATTRAPEZ", tagsPost: [.maths,.AESH], isBookmarked: false, isLiked: false),
-    Posts(user: user1, textPost: """
+    Posts(user: teachers[0], textPost: """
           Presque incapable de se déplacer, il s'accroche aux arbres en attendant son évolution. Sa coquille durcit progressivement tandis que son corps se transforme à l'intérieur.
-          """, datePost: Date.now, titlePost: "POKEMON ATTRAPEZ", tagsPost: [.maths,.AESH], isBookmarked: false, isLiked: false),
-    Posts(user: user1, textPost: """
+          """, datePost: Date.now, titlePost: "POKEMON ATTRAPEZ", tagsPost: [.francais,.AESH], isBookmarked: false, isLiked: false),
+    Posts(user: teachers[0], textPost: """
           Presque incapable de se déplacer, il s'accroche aux arbres en attendant son évolution. Sa coquille durcit progressivement tandis que son corps se transforme à l'intérieur.
-          """, datePost: Date.now, titlePost: "POKEMON ATTRAPEZ", tagsPost: [.maths,.AESH], isBookmarked: false, isLiked: false),
+          """, datePost: Date.now, titlePost: "POKEMON ATTRAPEZ", tagsPost: [.maths,.dys], isBookmarked: false, isLiked: false),
     
 ]
 
