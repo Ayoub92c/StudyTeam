@@ -2,6 +2,21 @@ import SwiftUI
 
 struct StudentList: View {
     
+   @State var search: String = ""
+    
+    var statut: [StudentProfil] = students
+    
+    var filteredUsers: [StudentProfil] {
+        if search.isEmpty {
+            return statut
+        } else {
+            return statut.filter {
+                "\($0.firstName) \($0.lastName)"
+                    .localizedCaseInsensitiveContains(search)
+            }
+        }
+    }
+    
     var body: some View {
       
         NavigationStack {
@@ -14,95 +29,37 @@ struct StudentList: View {
                     
                     HStack {
                         
-                        Text("Mes Élèves")
-                            .padding()
-                            .bold()
-                            .font(.largeTitle)
-
-                        Spacer()
+                        Image(systemName: "magnifyingglass")
+                            .foregroundStyle(.gray)
                         
-                        NavigationLink(destination: NouveauProfilView(), label: {
-                            Text("Ajouter")
-                                .bold()
-                            
-                        }).padding(10)
-                            .background(.gray)
-                            .clipShape(RoundedRectangle(cornerRadius: 20))
-                            .padding()
+                        TextField("Rechercher", text: $search)
+                        
                     }
+                    .padding()
+                    .background(Color(.systemGray6))
+                    .clipShape(Capsule())
+                    .padding(.horizontal)
                     
-                    ScrollView(.horizontal, showsIndicators: false) {
-
-                            HStack {
-                                Button(action: {}, label: {
-                                    
-                                    Text("Tous (16)")
-                                    
-                                }).padding(10)
-                                    .background(.blue)
-                                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                                
-                                Button(action: {}, label: {
-                                    
-                                    Text("HPI (1)")
-                                    
-                                }).padding(10)
-                                    .background(.blue)
-                                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                                
-                                Button(action: {}, label: {
-                                    
-                                    Text("Besoin d'aide (16)")
-                                    
-                                }).padding(10)
-                                    .background(.blue)
-                                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                                
-                                Button(action: {}, label: {
-                                    
-                                    Text("Besoin d'aide (16)")
-                                    
-                                }).padding(10)
-                                    .background(.blue)
-                                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                                Button(action: {}, label: {
-                                    
-                                    Text("Besoin d'aide (16)")
-                                    
-                                }).padding(10)
-                                    .background(.blue)
-                                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                                Button(action: {}, label: {
-                                    
-                                    Text("Besoin d'aide (16)")
-                                    
-                                }).padding(10)
-                                    .background(.blue)
-                                    .clipShape(RoundedRectangle(cornerRadius: 20))
-
-                        }
-                        .padding()
-                    }
+                  FilterIndicators()
                     
                     ScrollView (.vertical, showsIndicators: false) {
                         
                         LazyVStack {
                             
-                            ForEach(students, id: \.self) { students in
+                            ForEach(filteredUsers, id: \.self) { students in
                                 NavigationLink (destination: ProfilStudent(profilStudent: students), label: {
                                     
                                     StudentCard(studentCard: students)
                                 })
-                               
                             }
-                           
-                          
                         }
-
                     }
                 }
-            }
-        }
+            }.navigationTitle("Mes Élèves")
+            .navigationBarItems(trailing: NavigationLink(destination: NouveauProfilView(), label: {
+                    Text("Ajouter")
+                }))
+        }// Fin de la NavigationStack
     }
 }
 
