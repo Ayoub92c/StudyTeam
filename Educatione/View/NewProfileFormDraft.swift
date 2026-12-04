@@ -128,7 +128,8 @@ struct NewProfileFormDraft {
             note: combinedNote,
             needsHelp: needsHelp,
             image: image,
-            indicator: []
+            indicators: [],
+            problems: []
         )
     }
     }

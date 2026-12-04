@@ -2,19 +2,27 @@ import Foundation
 import SwiftData
 import SwiftUI
 
+struct Profil {
+    var firstName : String
+    var lastName : String
+    var age : Int
+    var role : Roles
+    var image : String
+}
 @Model final class StudentProfil {
     var firstName : String
     var lastName : String
     var age : Int
-    var grade : Grades
+    var grade : Grades // Pour profil étudiant
     var role : Roles
-    var subject : Tags
-    var note : String
+    var subject : Tags // Pour profil étudiant
+    var note : String// Pour profil étudiant
     var needsHelp : Bool //si l'élève a besoin d'aide
     var image : String
-    var indicator : [StudentIndicator]
+    var indicators : [StudentIndicator]? // Pour profil étudiant
+    var problems : [StudentProblem]?
     
-    init(firstName: String, lastName: String, age: Int, grade:  Grades, role :  Roles, subject : Tags, note : String, needsHelp : Bool = false, image : String, indicator : [StudentIndicator]) {
+    init(firstName: String, lastName: String, age: Int, grade:  Grades, role :  Roles, subject : Tags, note : String, needsHelp : Bool = false, image : String, indicators : [StudentIndicator]?, problems : [StudentProblem]? ) {
         self.firstName = firstName
         self.lastName = lastName
         self.age = age
@@ -24,21 +32,20 @@ import SwiftUI
         self.note = note
         self.needsHelp = needsHelp //besoin d'aide
         self.image = image
-        self.indicator = indicator
+        self.indicators = indicators
+        self.problems = problems
     }
 }
 
-var students : [StudentProfil] = [StudentProfil(firstName: "Sophie", lastName: "Dubois", age: 17, grade:  .premiere , role:  .teacher , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Sophie", indicator: [.memoryProblem]),
-                                  StudentProfil(firstName: "Lucas", lastName: "Dubont", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucas", indicator: [.goodComprehension]),
-                                  StudentProfil(firstName: "Lucia", lastName: "Caminos", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucia", indicator: []),
-                                  StudentProfil(firstName: "Patrice", lastName: "Costa", age: 17, grade:  .premiere , role:  .teacher , subject: .francais, note: "Élèves sérieuse et demandeur de travail", image: "Patrice", indicator: []),
-                                  StudentProfil(firstName: "Anne", lastName: "Hulo", age: 17, grade:  .premiere , role:  .assistant , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "aesh", indicator: [.goodComprehension, .concentrationDifficulty])]
+var students : [StudentProfil] = [StudentProfil(firstName: "Sophie", lastName: "Dubois", age: 17, grade:  .premiere , role:  .teacher , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Sophie", indicators: [.memoryProblem], problems: [.hpi]),
+                                  StudentProfil(firstName: "Lucas", lastName: "Dubont", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucas", indicators: [.goodComprehension], problems: [.needHelp]),
+                                  StudentProfil(firstName: "Lucia", lastName: "Caminos", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucia", indicators: [], problems: []),
+                                  StudentProfil(firstName: "Patrice", lastName: "Costa", age: 17, grade:  .premiere , role:  .teacher , subject: .francais, note: "Élèves sérieuse et demandeur de travail", image: "Patrice", indicators: [], problems: []),
+                                  StudentProfil(firstName: "Anne", lastName: "Hulo", age: 17, grade:  .premiere , role:  .assistant , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "aesh", indicators: [.goodComprehension, .concentrationDifficulty], problems: [])]
 
-var teachers : [StudentProfil] = [StudentProfil(firstName: "Mathieu", lastName: "Didero", age: 17, grade:  .premiere , role:  .teacher , subject: .maths, note: "Élèves sérieuse et demandeur de travail", image: "Mathieu", indicator: [])]
+var teachers : [StudentProfil] = [StudentProfil(firstName: "Mathieu", lastName: "Didero", age: 17, grade:  .premiere , role:  .teacher , subject: .maths, note: "Élèves sérieuse et demandeur de travail", image: "Mathieu", indicators: [], problems: [])]
 
-var assistants : [StudentProfil] = [StudentProfil(firstName: "Enzo", lastName: "Lefebvre", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Enzo", indicator: [])]
-
-
+var assistants : [StudentProfil] = [StudentProfil(firstName: "Enzo", lastName: "Lefebvre", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Enzo", indicators: [], problems: [])]
 
 
 enum Grades : Codable {
@@ -150,6 +157,28 @@ enum Tags: String, CaseIterable, Hashable, Codable {
     }
 }
 
+enum StudentProblem: Codable {
+    case hpi, needHelp
+    
+    var name: String {
+        switch self {
+        case .hpi:
+            return "HPI"
+        case .needHelp :
+            return "Besoin d'aide"
+        }
+    }
+    
+    var color: Color {
+        switch self {
+        case .hpi :
+            return .blue
+        case .needHelp :
+            return .orange
+        }
+    }
+}
+
 enum StudentIndicator: Codable{
     case memoryProblem, goodComprehension, concentrationDifficulty
     
@@ -186,8 +215,6 @@ enum StudentIndicator: Codable{
     }
 }
 
-//var indicators : [StudentIndicator] = []
-
 struct Posts: Hashable{
     var user: StudentProfil
     var textPost: String
@@ -198,7 +225,7 @@ struct Posts: Hashable{
     var isLiked: Bool
 }
 
-var user1 = StudentProfil(firstName: "Oscar", lastName: "Piastri", age: 25, grade: .premiere, role: .assistant, subject: .anglais, note: "Podium dernier GP", image: "", indicator: [])
+var user1 = StudentProfil(firstName: "Oscar", lastName: "Piastri", age: 25, grade: .premiere, role: .assistant, subject: .anglais, note: "Podium dernier GP", image: "", indicators: [], problems: [])
 
 var posts = [
     Posts(user: user1, textPost: """

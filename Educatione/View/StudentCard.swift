@@ -14,31 +14,41 @@ struct StudentCard: View {
                 
                 VStack (alignment: .leading, spacing: 20) {
                     
-                    HStack {
-                        
-                        Image(studentCard.image)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width : 70)
-                        
-                        VStack(alignment: .leading) {
-                            Text("\(studentCard.firstName) \(studentCard.lastName)")
-                                .bold()
-                                .font(.title3)
-                            HStack(spacing: 20) {
-                                Text(studentCard.grade.name)
-                                Text(studentCard.subject.name)
+                    HStack (alignment: .top){
+                        HStack {
+                            
+                            Image(studentCard.image)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width : 70)
+                            
+                            VStack(alignment: .leading) {
+                                
+                                Text("\(studentCard.firstName) \(studentCard.lastName)")
+                                        .bold()
+                                        .font(.title3)
+                               
+                                HStack(spacing: 20) {
+                                    Text(studentCard.grade.name)
+                                    Text(studentCard.subject.name)
+                                }
+                                .padding(.bottom, 4)
+                                Text(studentCard.note)
+                                    .font(.system(size : 10))
+                                    .foregroundStyle(.gray)
                             }
-                            .padding(.bottom, 4)
-                            Text(studentCard.note)
-                                .font(.system(size : 10))
-                                .foregroundStyle(.gray)
                         }
+                        Spacer()
+                        
+                        Text("Test")
+                            .padding(6)
+                            .background(.brown)
+                            .clipShape(RoundedRectangle(cornerRadius: 10))
                     }
                     
                     HStack /*4*/ {
                         
-                        ForEach(studentCard.indicator, id: \.self) { students in
+                        ForEach(studentCard.indicators!, id: \.self) { students in
                                
                                 HStack {
                                     Image(systemName: students.image)
@@ -60,10 +70,11 @@ struct StudentCard: View {
                
                 Spacer()
                 
-            } .padding()
+            }
+            .padding()
                 .background()
                 .clipShape(RoundedRectangle(cornerRadius: 20))
-                .padding()
+                .padding(12)
         }
     }
 }
