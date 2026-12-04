@@ -5,7 +5,7 @@ import SwiftData
 struct EducationeApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ViewTab()
         }.modelContainer(for: StudentProfil.self )
     }
 }
