@@ -1,14 +1,22 @@
 import SwiftUI
+import UniformTypeIdentifiers
+
 struct msgPrivate: View {
 
     var student: StudentProfil
+
     @State private var textMessage = ""
+    @State private var selectedFile: URL?
+    @State private var showFileImporter = false
+
     @State private var messages: [Message] = [
+
         Message(
             text: "Bonjour ! Comment vas-tu ?",
             date: Date.now,
             isSentByMe: false
         ),
+
         Message(
             text: "Bonjour, je vais bien merci !",
             date: Date.now,
@@ -19,6 +27,7 @@ struct msgPrivate: View {
     var body: some View {
 
         ZStack {
+
             Color.background
                 .ignoresSafeArea()
 
@@ -34,6 +43,7 @@ struct msgPrivate: View {
                         .clipShape(Circle())
 
                     VStack(alignment: .leading) {
+
                         Text("\(student.firstName) \(student.lastName)")
                             .font(.title2)
                             .bold()
@@ -57,70 +67,81 @@ struct msgPrivate: View {
                     .clipShape(Capsule())
 
                 // MESSAGES
-                ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 12) {
+                        ForEach(messages) { message in
+                            HStack {
 
-                    ScrollView {
-
-                        VStack(spacing: 12) {
-
-                            ForEach(messages) { message in
-
-                                HStack {
-
-                                    if message.isSentByMe {
-                                        Spacer()
-                                    }
-
-                                    VStack(alignment: message.isSentByMe ? .trailing : .leading, spacing: 5) {
-
-                                        Text(message.text)
-                                            .padding(12)
-                                            .foregroundStyle(
-                                                message.isSentByMe ? .white : .black
-                                            )
-                                            .background(
-                                                message.isSentByMe ? Color.blue : Color(.systemGray5)
-                                            )
-                                            .clipShape(RoundedRectangle(cornerRadius: 18))
-
-                                        Text(message.date.formatted(date: .omitted, time: .shortened))
-                                            .font(.caption2)
-                                            .foregroundStyle(.gray)
-                                    }
-
-                                    if !message.isSentByMe {
-                                        Spacer()
-                                    }
+                                if message.isSentByMe {
+                                    Spacer()
                                 }
-                                .id(message.id)
+
+                                VStack(
+                                    alignment: message.isSentByMe ? .trailing : .leading,
+                                    spacing: 5
+                                ) {
+                                    
+                                    Text(message.text)
+                                        .padding(12)
+                                        .foregroundStyle(
+                                            message.isSentByMe ? .white : .black
+                                        )
+                                        .background(
+                                            message.isSentByMe
+                                            ? Color.blue
+                                            : Color(.systemGray5)
+                                        )
+                                        .clipShape(
+                                            RoundedRectangle(cornerRadius: 18)
+                                        )
+
+                                    Text(
+                                        message.date.formatted(
+                                            date: .omitted,
+                                            time: .shortened
+                                        )
+                                    )
+                                    .font(.caption2)
+                                    .foregroundStyle(.gray)
+                                }
+
+                                if !message.isSentByMe {
+                                    Spacer()
+                                }
                             }
                         }
-                        .padding(.horizontal, 5)
                     }
-                    .onChange(of: messages.count) {
-                        if let lastMessage = messages.last {
-                            withAnimation {
-                                proxy.scrollTo(lastMessage.id, anchor: .bottom)
-                            }
-                        }
-                    }
+                    .padding(.horizontal, 5)
                 }
 
                 // BARRE DE MESSAGE
                 HStack(spacing: 12) {
 
-                    Image(systemName: "plus")
-                        .font(.title2)
+                    // FICHIER
+                    Button {
+                        showFileImporter = true
+                    } label: {
+
+                        Image(systemName: "plus")
+                            .font(.title2)
+                            .foregroundStyle(.black)
+                    }
 
                     TextField("Message...", text: $textMessage, axis: .vertical)
                         .lineLimit(1...4)
 
+                    // MESSAGE
                     Button(action: envoyerMessage) {
+
                         Image(systemName: "paperplane.fill")
                             .font(.title2)
                             .foregroundStyle(.blue)
                     }
-                    .disabled(textMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(
+                        textMessage.trimmingCharacters(
+                            in: .whitespacesAndNewlines
+                        ).isEmpty
+                    )
                 }
                 .padding()
                 .background(.white)
@@ -128,14 +149,39 @@ struct msgPrivate: View {
             }
             .padding()
         }
+
+        // SÉLECTEUR DE FICHIERS
+        .fileImporter(
+            isPresented: $showFileImporter,
+            allowedContentTypes: [.item],
+            allowsMultipleSelection: false
+        ) { result in
+
+            switch result {
+
+            case .success(let urls):
+
+                guard let fichier = urls.first else { return }
+
+                selectedFile = fichier
+                envoyerFichier()
+
+            case .failure(let error):
+
+                print("Erreur fichier : \(error.localizedDescription)")
+            }
+        }
     }
 
-    // ENVOYER UN MESSAGE
+    // MESSAGE
     private func envoyerMessage() {
 
-        let texte = textMessage.trimmingCharacters(in: .whitespacesAndNewlines)
+        let texte = textMessage.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
+
         guard !texte.isEmpty else { return }
-        
+
         let nouveauMessage = Message(
             text: texte,
             date: Date.now,
@@ -144,6 +190,21 @@ struct msgPrivate: View {
 
         messages.append(nouveauMessage)
         textMessage = ""
+    }
+
+    // FICHIER
+    private func envoyerFichier() {
+
+        guard let fichier = selectedFile else { return }
+
+        let nouveauMessage = Message(
+            text: "📎 \(fichier.lastPathComponent)",
+            date: Date.now,
+            isSentByMe: true
+        )
+
+        messages.append(nouveauMessage)
+        selectedFile = nil
     }
 }
 
