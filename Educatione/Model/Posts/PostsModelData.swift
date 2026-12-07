@@ -11,12 +11,11 @@ import SwiftUI
 
 @Model
 final class Posts {
-    // Relationships in SwiftData should generally be optional
     var user: TeacherAssistantProfil?
     var textPost: String
     var datePost: Date
     var titlePost: String
-    var tagsPost: [Tags] // Make sure Tags conforms to Codable
+    var tagsPost: [Tags]
     var isBookmarked: Bool
     var isLiked: Bool
     
@@ -125,5 +124,15 @@ enum Tags: String, CaseIterable, Hashable, Codable {
         case .dys, .AESH, .anxiete, .coordination, .troubleAttention, .troubleOral, .TDAH, .autisme, .hpi, .particulariteSensorielle, .autreParticularite :
             return Color.special
         }
+    }
+}
+
+func seedIfNeeded(context: ModelContext) {
+    let descriptor = FetchDescriptor<Posts>()
+    //là tu comptes le nombre de post qui existe et tu verifies que t'es a 0 sinon ça veut dire qu'un post existe deja
+    let existingCount = (try? context.fetchCount(descriptor)) ?? 0
+        guard existingCount == 0 else { return }
+    for post in posts {
+        context.insert(post)
     }
 }
