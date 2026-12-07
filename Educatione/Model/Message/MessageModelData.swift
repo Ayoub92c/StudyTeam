@@ -1,10 +1,3 @@
-//
-//  MessageModelData.swift
-//  Educatione
-//
-//  Created by Apprenant 20 on 07/12/2026.
-//
-
 import Foundation
 
 struct Message: Identifiable {
@@ -12,4 +5,5 @@ struct Message: Identifiable {
     var text: String
     var date: Date
     var isSentByMe: Bool
+    var replyToText: String? = nil
 }

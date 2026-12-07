@@ -9,17 +9,20 @@ struct msgPrivate: View {
     @State private var selectedFile: URL?
     @State private var showFileImporter = false
 
-    @State private var messages: [Message] = [
+    // Réponse et modification
+    @State private var replyingTo: Message?
+    @State private var editingMessage: Message?
 
+    // Messages
+    @State private var messages: [Message] = [
         Message(
             text: "Bonjour ! Comment vas-tu ?",
-            date: Date.now,
+            date: .now,
             isSentByMe: false
         ),
-
         Message(
             text: "Bonjour, je vais bien merci !",
-            date: Date.now,
+            date: .now,
             isSentByMe: true
         )
     ]
@@ -43,7 +46,6 @@ struct msgPrivate: View {
                         .clipShape(Circle())
 
                     VStack(alignment: .leading) {
-
                         Text("\(student.firstName) \(student.lastName)")
                             .font(.title2)
                             .bold()
@@ -68,8 +70,11 @@ struct msgPrivate: View {
 
                 // MESSAGES
                 ScrollView {
+
                     VStack(spacing: 12) {
+
                         ForEach(messages) { message in
+
                             HStack {
 
                                 if message.isSentByMe {
@@ -80,7 +85,21 @@ struct msgPrivate: View {
                                     alignment: message.isSentByMe ? .trailing : .leading,
                                     spacing: 5
                                 ) {
-                                    
+
+                                    // MESSAGE AUQUEL ON RÉPOND
+                                    if let reply = message.replyToText {
+
+                                        Text(reply)
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .padding(8)
+                                            .background(Color.gray.opacity(0.15))
+                                            .clipShape(
+                                                RoundedRectangle(cornerRadius: 10)
+                                            )
+                                    }
+
+                                    // TEXTE DU MESSAGE
                                     Text(message.text)
                                         .padding(12)
                                         .foregroundStyle(
@@ -94,7 +113,67 @@ struct msgPrivate: View {
                                         .clipShape(
                                             RoundedRectangle(cornerRadius: 18)
                                         )
+                                        .onTapGesture(count: 2) {
 
+                                            if message.isSentByMe {
+                                                editingMessage = message
+                                                textMessage = message.text
+                                                replyingTo = nil
+                                            }
+                                        }
+                                        .contextMenu {
+
+                                            // RÉPONDRE
+                                            Button {
+                                                replyingTo = message
+                                                editingMessage = nil
+                                                textMessage = ""
+                                            } label: {
+                                                Label(
+                                                    "Répondre",
+                                                    systemImage: "arrowshape.turn.up.left"
+                                                )
+                                            }
+
+                                            // MODIFIER
+                                            if message.isSentByMe {
+
+                                                Button {
+                                                    editingMessage = message
+                                                    textMessage = message.text
+                                                    replyingTo = nil
+                                                } label: {
+                                                    Label(
+                                                        "Modifier",
+                                                        systemImage: "pencil"
+                                                    )
+                                                }
+                                            }
+
+                                            // SUPPRIMER
+                                            if message.isSentByMe {
+
+                                                Button(role: .destructive) {
+
+                                                    messages.removeAll {
+                                                        $0.id == message.id
+                                                    }
+
+                                                    if editingMessage?.id == message.id {
+                                                        editingMessage = nil
+                                                        textMessage = ""
+                                                    }
+
+                                                } label: {
+                                                    Label(
+                                                        "Supprimer",
+                                                        systemImage: "trash"
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                    // HEURE
                                     Text(
                                         message.date.formatted(
                                             date: .omitted,
@@ -115,42 +194,108 @@ struct msgPrivate: View {
                 }
 
                 // BARRE DE MESSAGE
-                HStack(spacing: 12) {
+                VStack(spacing: 8) {
 
-                    // FICHIER
-                    Button {
-                        showFileImporter = true
-                    } label: {
+                    // APERÇU DE RÉPONSE
+                    if let replyingTo {
 
-                        Image(systemName: "plus")
-                            .font(.title2)
-                            .foregroundStyle(.black)
+                        HStack {
+
+                            VStack(alignment: .leading, spacing: 4) {
+
+                                Text("Réponse à")
+                                    .font(.caption)
+                                    .foregroundStyle(.blue)
+
+                                Text(replyingTo.text)
+                                    .font(.caption)
+                                    .lineLimit(1)
+                            }
+
+                            Spacer()
+
+                            Button {
+                                self.replyingTo = nil
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundStyle(.gray)
+                            }
+                        }
+                        .padding(10)
+                        .background(Color.gray.opacity(0.15))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
 
-                    TextField("Message...", text: $textMessage, axis: .vertical)
+                    // APERÇU DE MODIFICATION
+                    if editingMessage != nil {
+
+                        HStack {
+
+                            Text("Modification du message")
+                                .font(.caption)
+                                .foregroundStyle(.blue)
+
+                            Spacer()
+
+                            Button {
+                                editingMessage = nil
+                                textMessage = ""
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundStyle(.gray)
+                            }
+                        }
+                        .padding(10)
+                        .background(Color.gray.opacity(0.15))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+
+                    // CHAMP DE SAISIE
+                    HStack(spacing: 12) {
+
+                        // FICHIER
+                        Button {
+                            showFileImporter = true
+                        } label: {
+                            Image(systemName: "plus")
+                                .font(.title2)
+                                .foregroundStyle(.black)
+                        }
+
+                        // TEXTE
+                        TextField(
+                            "Message...",
+                            text: $textMessage,
+                            axis: .vertical
+                        )
                         .lineLimit(1...4)
 
-                    // MESSAGE
-                    Button(action: envoyerMessage) {
+                        // ENVOYER
+                        Button(action: envoyerMessage) {
 
-                        Image(systemName: "paperplane.fill")
+                            Image(
+                                systemName: editingMessage == nil
+                                ? "paperplane.fill"
+                                : "checkmark"
+                            )
                             .font(.title2)
                             .foregroundStyle(.blue)
+                        }
+                        .disabled(
+                            textMessage.trimmingCharacters(
+                                in: .whitespacesAndNewlines
+                            ).isEmpty
+                        )
                     }
-                    .disabled(
-                        textMessage.trimmingCharacters(
-                            in: .whitespacesAndNewlines
-                        ).isEmpty
-                    )
+                    .padding()
+                    .background(.white)
+                    .clipShape(Capsule())
                 }
-                .padding()
-                .background(.white)
-                .clipShape(Capsule())
             }
             .padding()
         }
 
-        // SÉLECTEUR DE FICHIERS
+        // import fichier
         .fileImporter(
             isPresented: $showFileImporter,
             allowedContentTypes: [.item],
@@ -173,7 +318,7 @@ struct msgPrivate: View {
         }
     }
 
-    // MESSAGE
+    // ENVOYER OU MODIFIER UN MESSAGE
     private func envoyerMessage() {
 
         let texte = textMessage.trimmingCharacters(
@@ -182,24 +327,45 @@ struct msgPrivate: View {
 
         guard !texte.isEmpty else { return }
 
-        let nouveauMessage = Message(
-            text: texte,
-            date: Date.now,
-            isSentByMe: true
-        )
+        // edit msg
+        
+        if let editingMessage {
 
-        messages.append(nouveauMessage)
+            if let index = messages.firstIndex(where: {
+                $0.id == editingMessage.id
+            }) {
+
+                messages[index].text = texte
+            }
+
+            self.editingMessage = nil
+        }
+
+        // NOUVEAU MESSAGE OU RÉPONSE
+        else {
+
+            let nouveauMessage = Message(
+                text: texte,
+                date: .now,
+                isSentByMe: true,
+                replyToText: replyingTo?.text
+            )
+
+            messages.append(nouveauMessage)
+            replyingTo = nil
+        }
+
         textMessage = ""
     }
 
-    // FICHIER
+    // ENVOYER FICHIER
     private func envoyerFichier() {
 
         guard let fichier = selectedFile else { return }
 
         let nouveauMessage = Message(
             text: "📎 \(fichier.lastPathComponent)",
-            date: Date.now,
+            date: .now,
             isSentByMe: true
         )
 
