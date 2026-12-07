@@ -34,7 +34,37 @@ struct NouveauProfilView: View {
     }
     
     var body: some View {
-        NavigationStack {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Nouveau profil")
+                .font(.largeTitle.bold())
+                .foregroundStyle(Color.primary)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+
+            HStack {
+                Button {
+                    dismiss()
+                } label: {
+                    Text(createdStudent == nil ? "Annuler" : "Fermer")
+                        .font(.body)
+                        .foregroundStyle(Color.secondary)
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+
+                Button {
+                    saveProfile()
+                } label: {
+                    Text(createdStudent == nil ? "Créer" : "Enregistrer")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color("subjectColor"))
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 6)
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     identitySection
@@ -47,40 +77,22 @@ struct NouveauProfilView: View {
                 .padding(.top, 8)
                 .padding(.bottom, 32)
             }
-            .background(Color("backgroundColor").ignoresSafeArea())
-            .navigationTitle("Nouveau profil")
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button(createdStudent == nil ? "Annuler" : "Fermer") {
-                        dismiss()
-                    }
-                    .foregroundStyle(.blue)
-                }
-                
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(createdStudent == nil ? "Créer" : "Enregistrer") {
-                        saveProfile()
-                    }
-                    .fontWeight(.semibold)
-                    .foregroundStyle(.blue)
-                }
-            }
-            .alert("Champs incomplets", isPresented: $showValidationAlert) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text(validationMessage)
-            }
-            .overlay(alignment: .bottom) {
-                if showSavedBanner {
-                    Text("Fiche élève enregistrée")
-                        .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(Capsule().fill(Color.black.opacity(0.85)))
-                        .padding(.bottom, 16)
-                }
+        }
+        .background(Color("backgroundColor").ignoresSafeArea())
+        .alert("Champs incomplets", isPresented: $showValidationAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(validationMessage)
+        }
+        .overlay(alignment: .bottom) {
+            if showSavedBanner {
+                Text("Fiche élève enregistrée")
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(Capsule().fill(Color.black.opacity(0.85)))
+                    .padding(.bottom, 16)
             }
         }
     }
@@ -634,7 +646,7 @@ struct NouveauProfilView: View {
             existingStudent.note = updated.note
             existingStudent.needsHelp = updated.needsHelp
             existingStudent.image = updated.image
-            existingStudent.indicator = updated.indicator
+            existingStudent.indicators = updated.indicators
             savedBannerText = "Modifications enregistrées"
         } else {
             let newStudent = draft.makeStudentProfil()
