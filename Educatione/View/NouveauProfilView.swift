@@ -634,7 +634,7 @@ struct NouveauProfilView: View {
             existingStudent.note = updated.note
             existingStudent.needsHelp = updated.needsHelp
             existingStudent.image = updated.image
-            existingStudent.indicator = updated.indicator
+            existingStudent.indicators = updated.indicators
             savedBannerText = "Modifications enregistrées"
         } else {
             let newStudent = draft.makeStudentProfil()

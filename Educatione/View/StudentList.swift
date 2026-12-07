@@ -23,7 +23,7 @@ struct StudentList: View {
             
             ZStack {
                 
-                Color.brown.ignoresSafeArea()
+                Color.background.ignoresSafeArea()
                 
                 VStack {
                     
@@ -49,7 +49,7 @@ struct StudentList: View {
                             ForEach(filteredUsers, id: \.self) { students in
                                 NavigationLink (destination: ProfilStudent(profilStudent: students), label: {
                                     
-                                    StudentCard(studentCard: students)
+                                    StudentCard(studentCard: students).glassEffect(.regular.interactive(), in: .textInputBorder).padding()
                                 })
                             }
                         }

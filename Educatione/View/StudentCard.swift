@@ -8,7 +8,7 @@ struct StudentCard: View {
         
         ZStack {
             
-            Color.brown.ignoresSafeArea()
+//            Color.brown.ignoresSafeArea()
             
             HStack {
                 
@@ -72,9 +72,9 @@ struct StudentCard: View {
                 
             }
             .padding()
-                .background()
-                .clipShape(RoundedRectangle(cornerRadius: 20))
-                .padding(12)
+//                .background()
+//                .clipShape(RoundedRectangle(cornerRadius: 20))
+//                .padding(12)
         }
     }
 }
