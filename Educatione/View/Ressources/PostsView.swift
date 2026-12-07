@@ -43,11 +43,11 @@ struct PostsView: View {
                         ForEach(showedPosts, id: \.self){post in
                             VStack(alignment: .leading){
                                 HStack{
-                                    Image(post.user.image).resizable().scaledToFit().frame(width: 40)
+                                    Image(post.user!.image).resizable().scaledToFit().frame(width: 40)
                                     //Spacer()
                                     VStack(alignment: .leading){
                                         HStack{
-                                            Text("\(post.user.firstName) \(post.user.lastName)").font(.caption).bold().foregroundStyle(.secondary)
+                                            Text("\(post.user!.firstName) \(post.user!.lastName)").font(.caption).bold().foregroundStyle(.secondary)
                                             Spacer()
                                             Text(post.datePost, format: .dateTime.day().month(.wide).year()).foregroundStyle(.secondary).font(.caption)
                                             
@@ -153,8 +153,8 @@ struct DrinksSelectionFilter: View {
                     }
                 }.padding(.horizontal)
             Button{
-                showedPosts.append(Posts(user: user1, textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: Array(selectedTypes), isBookmarked: false, isLiked: false))
-                posts.append(Posts(user: user1, textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: Array(selectedTypes), isBookmarked: false, isLiked: false))
+                showedPosts.append(Posts(user: teachers[0], textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: Array(selectedTypes), isBookmarked: false, isLiked: false))
+                posts.append(Posts(user: teachers[0], textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: Array(selectedTypes), isBookmarked: false, isLiked: false))
             } label:{
                 Text("Poster").font(.title3).foregroundStyle(.white)
                     .bold()

@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 
 struct msgPrivate: View {
 
-    var student: StudentProfil
+    var student: Profil
 
     @State private var textMessage = ""
     @State private var selectedFile: URL?

@@ -6,6 +6,6 @@ struct EducationeApp: App {
     var body: some Scene {
         WindowGroup {
             ViewTab()
-        }.modelContainer(for: StudentProfil.self )
+        }.modelContainer(for: [Profil.self, StudentProfil.self, TeacherAssistantProfil.self] )
     }
 }

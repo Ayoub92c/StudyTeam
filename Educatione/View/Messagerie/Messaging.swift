@@ -3,7 +3,7 @@ import UIKit
 
 struct Messaging: View {
 
-    var statu: [StudentProfil] {
+    var statu: [Profil] {
         students + teachers + assistants
     }
 
@@ -12,7 +12,7 @@ struct Messaging: View {
     @State private var contactOccupe = ""
 
     // FILTRER LES UTILISATEURS
-    var filteredUsers: [StudentProfil] {
+    var filteredUsers: [Profil] {
         if search.isEmpty {
             return statu
         } else {

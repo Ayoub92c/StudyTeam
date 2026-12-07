@@ -1,0 +1,121 @@
+//
+//  StudentModelData.swift
+//  Educatione
+//
+//  Created by Apprenant 20 on 07/12/2026.
+//
+
+import Foundation
+import SwiftData
+import SwiftUI
+
+@available(iOS 26, *)
+@Model
+class StudentProfil: Profil {
+    var grade : Grades // Pour profil étudiant
+    var subject : Tags // Pour profil étudiant
+    var note : String// Pour profil étudiant
+    var needsHelp : Bool //si l'élève a besoin d'aide
+    var indicators : [StudentIndicator]? // Pour profil étudiant
+    var problems : [StudentProblem]?
+    
+    init(firstName: String, lastName: String, age: Int, grade:  Grades, role :  Roles, subject : Tags, note : String, needsHelp : Bool = false, image : String, indicators : [StudentIndicator]?, problems : [StudentProblem]? ) {
+        self.grade = grade
+        self.subject = subject
+        self.note = note
+        self.needsHelp = needsHelp //besoin d'aide
+        self.indicators = indicators
+        self.problems = problems
+        super.init(firstName: firstName, lastName: lastName, age: age, role: role, image: image)
+    }
+}
+
+var students : [StudentProfil] = [StudentProfil(firstName: "Sophie", lastName: "Dubois", age: 17, grade:  .premiere , role:  .teacher , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Sophie", indicators: [.memoryProblem], problems: [.hpi]),
+                                  StudentProfil(firstName: "Lucas", lastName: "Dubont", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucas", indicators: [.goodComprehension], problems: [.needHelp]),
+                                  StudentProfil(firstName: "Lucia", lastName: "Caminos", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucia", indicators: [], problems: []),
+                                  StudentProfil(firstName: "Patrice", lastName: "Costa", age: 17, grade:  .premiere , role:  .teacher , subject: .francais, note: "Élèves sérieuse et demandeur de travail", image: "Patrice", indicators: [], problems: []),
+                                  StudentProfil(firstName: "Anne", lastName: "Hulo", age: 17, grade:  .premiere , role:  .assistant , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "aesh", indicators: [.goodComprehension, .concentrationDifficulty], problems: [])]
+
+
+enum Grades : Codable {
+    
+    case second, premiere , terminale, sixieme, cinquieme, quatriemeC, troisieme //Collège : + "6ème", "5ème", "4ème C", "3ème"
+    
+    var name : String {
+        switch self {
+        case .second :
+            return "2nd"
+        case .premiere :
+            return "1ère"
+        case .terminale :
+            return "Terminale"
+        case .sixieme:
+            return "6ème"
+        case .cinquieme:
+            return "5ème"
+        case .quatriemeC:
+            return "4ème C"
+        case .troisieme:
+            return "3ème"
+            
+        }
+    }
+}
+
+enum StudentProblem: Codable {
+    case hpi, needHelp
+    
+    var name: String {
+        switch self {
+        case .hpi:
+            return "HPI"
+        case .needHelp :
+            return "Besoin d'aide"
+        }
+    }
+    
+    var color: Color {
+        switch self {
+        case .hpi :
+            return .blue
+        case .needHelp :
+            return .orange
+        }
+    }
+}
+
+enum StudentIndicator: Codable{
+    case memoryProblem, goodComprehension, concentrationDifficulty
+    
+    var name: String {
+        switch self {
+        case .memoryProblem :
+            return "Soucis de Mémorisation"
+        case .goodComprehension :
+            return "Bonne compréhenion"
+        case .concentrationDifficulty :
+            return "Difficulté de concentration"
+        }
+    }
+    
+    var image: String {
+        switch self {
+        case .memoryProblem :
+            return "brain.head.profile"
+        case .goodComprehension :
+            return "checkmark"
+        case .concentrationDifficulty :
+            return "eye"
+        }
+    }
+    var color: Color {
+        switch self {
+        case .memoryProblem :
+            return .orange
+        case .goodComprehension :
+            return .green
+        case .concentrationDifficulty :
+            return .orange
+        }
+    }
+}
