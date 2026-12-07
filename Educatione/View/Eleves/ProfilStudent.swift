@@ -14,7 +14,7 @@ struct ProfilStudent: View {
     var body: some View {
         
         ZStack {
-            Color.brown.ignoresSafeArea()
+            Color.background.ignoresSafeArea()
             
             VStack {
                 
@@ -27,6 +27,21 @@ struct ProfilStudent: View {
                     .bold()
                     .font(.title)
                 
+                Text(profilStudent.note)
+                
+                ForEach(profilStudent.indicators!, id: \.self) { students in
+                       
+                        HStack {
+                            Image(systemName: students.image)
+                            Text(students.name)
+                        }
+                        .padding(8)
+                        .background(students.color)
+                        .clipShape(RoundedRectangle(cornerRadius: 20))
+                        .font(.system(size: 12))
+                        .bold()
+                        .foregroundStyle(.white)
+                }
             }
         }
     }

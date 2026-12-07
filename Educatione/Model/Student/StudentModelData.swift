@@ -13,13 +13,13 @@ import SwiftUI
 @Model
 class StudentProfil: Profil {
     var grade : Grades // Pour profil étudiant
-    var subject : Tags // Pour profil étudiant
+    var subject : Subject // Pour profil étudiant
     var note : String// Pour profil étudiant
     var needsHelp : Bool //si l'élève a besoin d'aide
     var indicators : [StudentIndicator]? // Pour profil étudiant
     var problems : [StudentProblem]?
     
-    init(firstName: String, lastName: String, age: Int, grade:  Grades, role :  Roles, subject : Tags, note : String, needsHelp : Bool = false, image : String, indicators : [StudentIndicator]?, problems : [StudentProblem]? ) {
+    init(firstName: String, lastName: String, age: Int, grade:  Grades, role :  Roles, subject : Subject, note : String, needsHelp : Bool = false, image : String, indicators : [StudentIndicator]?, problems : [StudentProblem]? ) {
         self.grade = grade
         self.subject = subject
         self.note = note
@@ -119,3 +119,49 @@ enum StudentIndicator: Codable{
         }
     }
 }
+
+enum Subject: String, Codable, CaseIterable, Hashable {
+    case maths, francais, physique, chimie, anglais, svt, eps, arts, musique, histoire, geographie, espagnol, allemand, chinois
+    
+    var name: String {
+        switch self {
+            
+        case .maths:
+            return "Maths"
+        case .francais:
+            return "Français"
+        case .physique:
+            return "Physique"
+        case .chimie:
+            return "Chimie"
+        case .anglais:
+            return "Anglais"
+        case .svt:
+            return "SVT"
+        case .eps:
+            return "EPS"
+        case .arts:
+            return "Arts"
+        case .musique:
+            return "Musique"
+        case .histoire:
+            return "Histoire"
+        case .geographie:
+            return "Géographie"
+        case .espagnol:
+            return "Espagnol"
+        case .allemand:
+            return "Allemand"
+        case .chinois:
+            return "Chinois"
+            
+        }
+    }
+    var color: Color{
+        switch self{
+        case .maths, .francais, .physique, .chimie, .anglais, .svt, .eps, .arts, .musique, .histoire, .geographie, .espagnol, .allemand, .chinois :
+            return Color.subject
+        }
+    }
+}
+

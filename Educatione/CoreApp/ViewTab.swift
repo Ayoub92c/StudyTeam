@@ -19,7 +19,7 @@ struct ViewTab: View {
                 .tabItem {
                     Image(systemName: "lightbulb.fill")
                     Text("Ressources")
-                }
+            }
         }
     }
 }

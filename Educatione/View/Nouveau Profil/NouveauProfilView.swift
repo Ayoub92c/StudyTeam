@@ -201,7 +201,7 @@ struct NouveauProfilView: View {
     // MARK: - 2. Matières avec aménagements requis
     
     private var subjectsSection: some View {
-        let subjects = Tags.allCases.filter { $0.color == Color.subject }
+        let subjects = Subject.allCases.filter { $0.color == Color.subject }
         
         return VStack(alignment: .leading, spacing: 10) {
             sectionHeader("MATIÈRES AVEC AMÉNAGEMENTS REQUIS")
@@ -548,7 +548,7 @@ struct NouveauProfilView: View {
     }
     
     // chaque matière à son icône
-    private func iconForSubject(_ subject: Tags) -> String {
+    private func iconForSubject(_ subject: Subject) -> String {
         switch subject {
         case .maths: return "function"
         case .physique: return "atom"
@@ -560,7 +560,6 @@ struct NouveauProfilView: View {
         case .eps: return "figure.run"
         case .arts: return "paintpalette"
         case .musique: return "music.note"
-        default: return "book.closed"
         }
     }
     
