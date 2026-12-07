@@ -1,21 +1,24 @@
 import SwiftUI
+import _SwiftData_SwiftUI
 
 struct StudentList: View {
     
    @State var search: String = ""
     
-    var statut: [StudentProfil] = students
+//    var statut: [StudentProfil] = students
+    @Environment(\.modelContext) private var modelContext
+    @Query private var students: [StudentProfil]
     
-    var filteredUsers: [StudentProfil] {
-        if search.isEmpty {
-            return statut
-        } else {
-            return statut.filter {
-                "\($0.firstName) \($0.lastName)"
-                    .localizedCaseInsensitiveContains(search)
-            }
-        }
-    }
+//    var filteredUsers: [StudentProfil] {
+//        if search.isEmpty {
+//            return statut
+//        } else {
+//            return statut.filter {
+//                "\($0.firstName) \($0.lastName)"
+//                    .localizedCaseInsensitiveContains(search)
+//            }
+//        }
+//    }
     
     var body: some View {
       
@@ -46,7 +49,7 @@ struct StudentList: View {
                         
                         LazyVStack {
                             
-                            ForEach(filteredUsers, id: \.self) { students in
+                            ForEach(students, id: \.self) { students in
                                 NavigationLink (destination: ProfilStudent(profilStudent: students), label: {
                                     
                                     StudentCard(studentCard: students).glassEffect(.regular.interactive(), in: .textInputBorder).padding()

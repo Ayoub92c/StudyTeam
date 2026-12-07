@@ -19,7 +19,7 @@ struct NewProfileFormDraft {
     var photoData: Data? = nil
     var image: String = ""
 
-    var selectedSubjects: Set<Tags> = [.maths, .physique, .svt, .anglais]
+    var selectedSubjects: Set<Subject> = [.maths, .physique, .svt, .anglais]
        
 
 
@@ -94,7 +94,7 @@ struct NewProfileFormDraft {
             ? "Aucune matière"
             : selectedSubjects.map(\.name).sorted().joined(separator: ", ")
 
-        let primarySubject: Tags = selectedSubjects.first ?? .maths
+        let primarySubject: Subject = selectedSubjects.first ?? .maths
 
         var extraDetails: [String] = []
         if !selectedSubjects.isEmpty {
