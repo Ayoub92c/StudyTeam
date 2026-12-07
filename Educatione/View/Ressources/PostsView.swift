@@ -1,12 +1,15 @@
 import SwiftUI
+import SwiftData
 
 struct PostsView: View {
-    
+    @Environment(\.modelContext) var dbContext
+    @Query private var postsData: [Posts]
     @State private var viewModel = ContentViewModel()
     @State var isLiked = false
     @State var isBookmarked = false
     @State var showedPosts = posts
     @State private var showModal = false
+    @State private var selectedTags: Set<Tags> = []
     var body: some View {
         NavigationStack{
             ZStack{
@@ -21,8 +24,12 @@ struct PostsView: View {
                             HStack{
                                 ForEach(Tags.allCases, id: \.self){tag in
                                     Button{
-                                        viewModel.filterPosts(tag: tag)
-                                        showedPosts = viewModel.showedPosts
+                                        if selectedTags.contains(tag) {
+                                            selectedTags.remove(tag)
+                                        } else {
+                                            selectedTags.insert(tag)
+                                        }
+                                        
                                     } label: {
                                         Text(tag.name).font(.title3).foregroundStyle(.white)
                                             .bold()
@@ -40,52 +47,7 @@ struct PostsView: View {
                         }.buttonStyle(.glass)
                     }.padding(.horizontal)
                     ScrollView(.vertical, showsIndicators: false){
-                        ForEach(showedPosts, id: \.self){post in
-                            VStack(alignment: .leading){
-                                HStack{
-                                    Image(post.user!.image).resizable().scaledToFit().frame(width: 40)
-                                    //Spacer()
-                                    VStack(alignment: .leading){
-                                        HStack{
-                                            Text("\(post.user!.firstName) \(post.user!.lastName)").font(.caption).bold().foregroundStyle(.secondary)
-                                            Spacer()
-                                            Text(post.datePost, format: .dateTime.day().month(.wide).year()).foregroundStyle(.secondary).font(.caption)
-                                            
-                                        }
-                                        Text(post.titlePost).bold()
-                                        
-                                    }
-                                    
-                                }
-                                Text(post.textPost).font(.body)
-                                    .fontWeight(.medium)
-                                    .lineSpacing(4)
-                                    .foregroundStyle(.secondary)
-                                HStack{
-                                    ForEach(post.tagsPost, id: \.self){tag in
-                                        Text(tag.name).font(.caption).foregroundStyle(tag.color)
-                                            .bold()
-                                            .padding(7)
-                                            .background(tag.color.opacity(0.5))
-                                            .clipShape(RoundedRectangle(cornerRadius: 20))
-                                    }
-                                    Spacer()
-                                    Button{
-                                        //post.isLiked.toggle()
-                                        isLiked.toggle()
-                                    } label: {
-                                        Image(systemName: isLiked ? "heart.fill" : "heart").foregroundStyle(.secondary)
-                                    }
-                                    Button{
-                                        //post.isBookmarked.toggle()
-                                        isBookmarked.toggle()
-                                    } label: {
-                                        Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark").foregroundStyle(.secondary)
-                                    }
-                                }
-                            }.padding().background(.white)
-                                .clipShape(RoundedRectangle(cornerRadius: 20)).padding(.horizontal)
-                        }
+                        ListePostsMultiTags(tagsSelectionnes: Array(selectedTags))
                     }
                     
                     
@@ -95,19 +57,20 @@ struct PostsView: View {
                     showModal.toggle()
                 } label:{
                     Image(systemName: "plus").font(.largeTitle)
-                }.buttonStyle(.glass).position(x: 320, y: 700)
+                }.buttonStyle(.glass).position(x: 350, y: 700)
             }
         }.sheet(isPresented: $showModal) {
-            DrinksSelectionFilter(dismissModal: $showModal, showedPosts: $showedPosts)
+            TagsSelectionFilter(dismissModal: $showModal, showedPosts: $showedPosts, selectedTypes: $selectedTags)
             }
     }
 }
 
-struct DrinksSelectionFilter: View {
+struct TagsSelectionFilter: View {
+    @Environment(\.modelContext) var dbContext
+    @Query private var postsData: [Posts]
     @Binding var dismissModal: Bool
     @Binding var showedPosts: [Posts]
-    @State private var selectedTypes: Set<Tags> = []
-    @State var isTagSelected = [Bool](repeating: false, count: Tags.allCases.count)
+    @Binding var selectedTypes: Set<Tags>
     @State var titre = ""
     @State var contenu = ""
     @State var columns = [
@@ -153,8 +116,8 @@ struct DrinksSelectionFilter: View {
                     }
                 }.padding(.horizontal)
             Button{
+                dbContext.insert(Posts(user: teachers[0], textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: Array(selectedTypes), isBookmarked: false, isLiked: false))
                 showedPosts.append(Posts(user: teachers[0], textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: Array(selectedTypes), isBookmarked: false, isLiked: false))
-                posts.append(Posts(user: teachers[0], textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: Array(selectedTypes), isBookmarked: false, isLiked: false))
             } label:{
                 Text("Poster").font(.title3).foregroundStyle(.white)
                     .bold()
@@ -179,7 +142,7 @@ struct DrinksSelectionFilter: View {
 @Observable
 class ContentViewModel {
 
-    private var selectedTypes: Set<Tags> = []
+    var selectedTypes: Set<Tags> = []
     var showedPosts: [Posts] = posts
     private var filteredPosts: [Posts] = []
     
@@ -215,6 +178,67 @@ class ContentViewModel {
     
 }
 
+struct ListePostsMultiTags: View {
+    @Query(sort: \Posts.datePost) private var tousLesPosts: [Posts]
+    let tagsSelectionnes: [Tags]
+    
+    // Filtrage dynamique en mémoire
+    private var postsFiltres: [Posts] {
+        guard !tagsSelectionnes.isEmpty else { return tousLesPosts }
+        
+        return tousLesPosts.filter { post in
+            Set(tagsSelectionnes).isSubset(of: post.tagsPost)
+        }
+    }
+    
+    var body: some View {
+            ForEach(tousLesPosts, id: \.self){post in
+                VStack(alignment: .leading){
+                    HStack{
+                        Image(post.user!.image).resizable().scaledToFit().frame(width: 40)
+                        VStack(alignment: .leading){
+                            HStack{
+                                Text("\(post.user!.firstName) \(post.user!.lastName)").font(.caption).bold().foregroundStyle(.secondary)
+                                Spacer()
+                                Text(post.datePost, format: .dateTime.day().month(.wide).year()).foregroundStyle(.secondary).font(.caption)
+                                
+                            }
+                            Text(post.titlePost).bold()
+                            
+                        }
+                        
+                    }
+                    Text(post.textPost).font(.body)
+                        .fontWeight(.medium)
+                        .lineSpacing(4)
+                        .foregroundStyle(.secondary)
+                    HStack{
+                        ForEach(post.tagsPost, id: \.self){tag in
+                            Text(tag.name).font(.caption).foregroundStyle(tag.color)
+                                .bold()
+                                .padding(7)
+                                .background(tag.color.opacity(0.5))
+                                .clipShape(RoundedRectangle(cornerRadius: 20))
+                        }
+                        Spacer()
+                        Button{
+                            post.isLiked.toggle()
+                            
+                        } label: {
+                            Image(systemName: post.isLiked ? "heart.fill" : "heart").foregroundStyle(.secondary)
+                        }
+                        Button{
+                            //post.isBookmarked.toggle()
+                            post.isBookmarked.toggle()
+                        } label: {
+                            Image(systemName: post.isBookmarked ? "bookmark.fill" : "bookmark").foregroundStyle(.secondary)
+                        }
+                    }
+                }.padding().background(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 20)).padding(.horizontal)
+        }
+    }
+}
 
 #Preview {
     PostsView()

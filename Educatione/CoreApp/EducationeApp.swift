@@ -6,6 +6,15 @@ struct EducationeApp: App {
     var body: some Scene {
         WindowGroup {
             ViewTab()
-        }.modelContainer(for: [Profil.self, StudentProfil.self, TeacherAssistantProfil.self] )
+        }.modelContainer(for: [Profil.self, StudentProfil.self, TeacherAssistantProfil.self] ){ result in
+            switch result {
+            case .success(let container):
+                seedIfNeeded(context: container.mainContext)
+            case .failure(let error):
+                print("Erreur SwiftData : \(error)")
+            }
+        }
+        
     }
+    
 }
