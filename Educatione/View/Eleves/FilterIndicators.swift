@@ -6,8 +6,11 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct FilterIndicators: View {
+    
+ var studentProfil : StudentProfil
     
     var body: some View {
         
@@ -17,7 +20,7 @@ struct FilterIndicators: View {
                     
                     Button(action: {}, label: {
                         
-                        Text("Tous (16)")
+                        Text(studentProfil.problems?.name ?? "")
                         
                     }).buttonStyle(.glass)
                     
@@ -52,5 +55,5 @@ struct FilterIndicators: View {
 }
 
 #Preview {
-    FilterIndicators()
+    FilterIndicators(studentProfil: students[0])
 }

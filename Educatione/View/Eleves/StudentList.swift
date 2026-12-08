@@ -43,7 +43,7 @@ struct StudentList: View {
                     .clipShape(Capsule())
                     .padding(.horizontal)
                     
-                  FilterIndicators()
+                    FilterIndicators(studentProfil: students[0])
                     
                     ScrollView (.vertical, showsIndicators: false) {
                         
