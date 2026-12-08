@@ -27,3 +27,9 @@ var teachers : [TeacherAssistantProfil] = [TeacherAssistantProfil(firstName: "Ma
 
 var assistants : [TeacherAssistantProfil] = [TeacherAssistantProfil(firstName: "Enzo", lastName: "Lefebvre", age: 17, role: .assistant, image: "Enzo", posts: [])]
 
+func userProfilDataInsert(context: ModelContext) {
+    let descriptor = FetchDescriptor<TeacherAssistantProfil>()
+    let existingCount = (try? context.fetchCount(descriptor)) ?? 0
+        guard existingCount == 0 else { return }
+    context.insert(teachers[0])
+}

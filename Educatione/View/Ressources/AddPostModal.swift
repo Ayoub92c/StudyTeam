@@ -75,7 +75,7 @@ struct AddPost: View {
                     }.onTapGesture{
                         if selectedTypes.contains(tag) {
                             selectedTypes.remove(at: selectedTypes.firstIndex(of: tag)!)
-                        } else {
+                        } else if selectedTypes.count <= 3 {
                             selectedTypes.append(tag)
                         }
                     }
