@@ -53,6 +53,7 @@ struct PostsView: View {
                     ScrollView(.vertical, showsIndicators: false){
                         ListePostsMultiTags(tagsSelectionnes: selectedTags)
                     }
+                    
                 }
                 Button{
                     showModal.toggle()
@@ -63,6 +64,45 @@ struct PostsView: View {
         }.sheet(isPresented: $showModal) {
             AddPost(dismissModal: $showModal)
             }
+        }
+    }
+}
+
+@Observable
+class ContentViewModel {
+
+    var selectedTypes: Set<Tags> = []
+    var showedPosts: [Posts] = posts
+    private var filteredPosts: [Posts] = []
+    
+    func filterPosts(tag: Tags){
+        if selectedTypes.contains(tag) {
+            selectedTypes.remove(tag)
+        } else {
+            selectedTypes.insert(tag)
+        }
+        
+        if selectedTypes.isEmpty {
+            filteredPosts = posts
+        } else {
+            filteredPosts.removeAll()
+            filteredPosts = posts.filter { post in
+                        selectedTypes.isEmpty ||
+                selectedTypes.allSatisfy{ post.tagsPost.contains($0) }
+                    }
+
+        }
+        showedPosts = filteredPosts
+
+        print(selectedTypes)
+    }
+    
+    func showSelectedType(tag: Tags) -> Double{
+        if selectedTypes == [] || selectedTypes.contains(tag){
+            return 1.0
+        } else {
+            return 0.4
+        }
     }
 }
 
