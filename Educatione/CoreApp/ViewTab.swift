@@ -20,6 +20,11 @@ struct ViewTab: View {
                     Image(systemName: "lightbulb.fill")
                     Text("Ressources")
             }
+            ProfilView()
+                .tabItem {
+                    Image(systemName: "person.fill")
+                    Text("Profil")
+            }
         }
     }
 }

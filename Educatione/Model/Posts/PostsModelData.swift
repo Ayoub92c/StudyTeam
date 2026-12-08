@@ -127,7 +127,7 @@ enum Tags: String, CaseIterable, Hashable, Codable {
     }
 }
 
-func seedIfNeeded(context: ModelContext) {
+func postDataInsert(context: ModelContext) {
     let descriptor = FetchDescriptor<Posts>()
     //là tu comptes le nombre de post qui existe et tu verifies que t'es a 0 sinon ça veut dire qu'un post existe deja
     let existingCount = (try? context.fetchCount(descriptor)) ?? 0

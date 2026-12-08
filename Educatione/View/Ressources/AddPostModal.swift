@@ -18,7 +18,7 @@ struct AddPost: View {
     @State var selectedTypes: [Tags] = []
     @State var titre = ""
     @State var contenu = ""
-    
+    @State var errorText = ""
     @State var columns = [
         GridItem(.flexible()),
         GridItem(.flexible()),
@@ -30,6 +30,24 @@ struct AddPost: View {
             return 1.0
         } else {
             return 0.4
+        }
+    }
+    
+    func postContent(){
+        errorText = ""
+        if selectedTypes.count == 0{
+            errorText = "Veuillez selectionner au moins un tag"
+        } else if titre.isEmpty {
+            errorText = "Veuillez remplir le titre de votre post"
+        } else if contenu.isEmpty {
+            errorText = "Veuillez ajouter du contenu à votre post"
+        }
+        
+        if errorText != ""{
+            return
+        } else {
+            dbContext.insert(Posts(user: teachers[0], textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: selectedTypes, isBookmarked: false, isLiked: false))
+            dismissModal.toggle()
         }
     }
     
@@ -63,9 +81,9 @@ struct AddPost: View {
                     }
                 }
             }.padding(.horizontal)
+            errorText == "" ? Text("") : Text(errorText).font(.default).foregroundStyle(.red)
             Button{
-                dbContext.insert(Posts(user: teachers[0], textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: Array(selectedTypes), isBookmarked: false, isLiked: false))
-                dismissModal.toggle()
+                postContent()
             } label:{
                 Text("Poster").font(.title3).foregroundStyle(.white)
                     .bold()

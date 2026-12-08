@@ -9,7 +9,7 @@ struct EducationeApp: App {
         }.modelContainer(for: [Profil.self, StudentProfil.self, TeacherAssistantProfil.self] ){ result in
             switch result {
             case .success(let container):
-                seedIfNeeded(context: container.mainContext)
+                postDataInsert(context: container.mainContext)
                 studentDataInsert(context: container.mainContext)
 
             case .failure(let error):
