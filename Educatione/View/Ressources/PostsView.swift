@@ -66,7 +66,7 @@ struct PostsView: View {
             }
         }
     }
-}
+
 
 @Observable
 class ContentViewModel {
