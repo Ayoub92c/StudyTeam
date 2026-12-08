@@ -40,12 +40,8 @@ struct MessageComposer: View {
                         .foregroundStyle(.black)
                 }
 
-                TextField(
-                    "Message...",
-                    text: $textMessage,
-                    axis: .vertical
-                )
-                .lineLimit(1...4)
+                TextField("Message...", text: $textMessage, axis: .vertical)
+                    .lineLimit(1...4)
 
                 Button(action: onSend) {
                     Image(

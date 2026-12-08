@@ -16,7 +16,7 @@ class TeacherAssistantProfil: Profil{
     
     init(firstName: String, lastName: String, age: Int, role: Roles, image: String, posts: [Posts] = []) {
         self.posts = posts
-        super.init(firstName: firstName, lastName: lastName, age: age, role: role, image: image)
+        super.init(firstName: firstName, lastName: lastName, age: age, role: role, image: image, id: UUID())
     }
     
 }

@@ -1,35 +1,42 @@
 
 import SwiftUI
+import SwiftData
 import UniformTypeIdentifiers
 
 struct MessageConversationView: View {
 
     let student: Profil
 
-    @State private var textMessage = ""
+    @Environment(\.modelContext) private var modelContext
 
-    @State private var messages: [Message] = [
-        Message(
-            text: "Bonjour ! Comment vas-tu ?",
-            date: .now,
-            isSentByMe: false
-        ),
-        Message(
-            text: "Bonjour, je vais bien merci !",
-            date: .now,
-            isSentByMe: true
-        )
-    ]
+    @Query(sort: \Message.date, order: .forward)
+    private var allMessages: [Message]
+
+    @State private var textMessage = ""
+    @State private var saveError: String?
 
     @StateObject private var actions = MessageAction()
     @StateObject private var files = MessageFileManager()
+
+    // MARK: - Conversation
+
+    private var conversationID: String {
+        "\(student.firstName)_\(student.lastName)"
+    }
+
+    private var messages: [Message] {
+        allMessages.filter {
+            $0.conversationID == conversationID
+        }
+    }
+
+    // MARK: - Interface
 
     var body: some View {
 
         ZStack {
 
-            Color.background
-                .ignoresSafeArea()
+            Color.background.ignoresSafeArea()
 
             VStack(spacing: 15) {
 
@@ -41,17 +48,13 @@ struct MessageConversationView: View {
                     textMessage: $textMessage,
                     replyingTo: actions.replyingTo,
                     editingMessage: actions.editingMessage,
-
                     onSend: sendMessage,
-
                     onAttach: {
                         files.showFileImporter = true
                     },
-
                     onCancelReply: {
                         actions.cancelReply()
                     },
-
                     onCancelEdit: {
                         actions.cancelEditing()
                         textMessage = ""
@@ -60,15 +63,39 @@ struct MessageConversationView: View {
             }
             .padding()
         }
+
+        // MARK: - Importation des fichiers
+
         .fileImporter(
             isPresented: $files.showFileImporter,
-            allowedContentTypes: [.item],
-            allowsMultipleSelection: false,
-            onCompletion: handleFileImport
-        )
+            allowedContentTypes: [.image, .pdf],
+            allowsMultipleSelection: false
+        ) { result in
+
+            handleFileImport(result)
+        }
+
+        // MARK: - Gestion des erreurs
+
+        .alert(
+            "Erreur d'enregistrement",
+            isPresented: Binding(
+                get: { saveError != nil },
+                set: { if !$0 { saveError = nil } }
+            )
+        ) {
+
+            Button("OK") {
+                saveError = nil
+            }
+
+        } message: {
+
+            Text(saveError ?? "")
+        }
     }
 
-    // MARK: - LISTE DES MESSAGES
+    // MARK: - Liste des messages
 
     private var messageList: some View {
 
@@ -92,26 +119,18 @@ struct MessageConversationView: View {
                         },
 
                         onDelete: {
-                            let wasEditing =
-                                actions.editingMessage?.id == message.id
-
-                            actions.delete(
-                                message,
-                                from: &messages
-                            )
-
-                            if wasEditing {
-                                textMessage = ""
-                            }
+                            deleteMessage(message)
                         }
                     )
                 }
             }
+            .frame(maxWidth: .infinity)
             .padding(.horizontal, 5)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // MARK: - ENVOI ET MODIFICATION
+    // MARK: - Envoi et modification
 
     private func sendMessage() {
 
@@ -125,39 +144,103 @@ struct MessageConversationView: View {
 
         if let editing = actions.editingMessage {
 
-            if let index = messages.firstIndex(
-                where: { $0.id == editing.id }
-            ) {
-                messages[index].text = text
-            }
+            editing.text = text
+            editing.isEdited = true
 
-            actions.cancelEditing()
+            saveChanges {
+                actions.cancelEditing()
+                textMessage = ""
+            }
 
         } else {
 
-            messages.append(
-                Message(
-                    text: text,
-                    date: .now,
-                    isSentByMe: true,
-                    replyToText: actions.replyingTo?.text
-                )
+            let newMessage = Message(
+                conversationID: conversationID,
+                text: text,
+                date: .now,
+                isSentByMe: true,
+                replyToID: actions.replyingTo?.id,
+                replyToText: actions.replyingTo?.text
             )
 
-            actions.cancelReply()
-        }
+            modelContext.insert(newMessage)
 
-        textMessage = ""
+            saveChanges {
+                actions.cancelReply()
+                textMessage = ""
+            }
+        }
     }
 
-    // MARK: - IMPORTATION DES FICHIERS
+    // MARK: - Suppression
+
+    private func deleteMessage(_ message: Message) {
+
+        message.text = "Ce message a été supprimé"
+        message.replyToText = nil
+        message.replyToID = nil
+        message.imageData = nil
+        message.imageName = nil
+        message.isDeleted = true
+
+        saveChanges {
+
+            if actions.editingMessage?.id == message.id {
+                actions.cancelEditing()
+                textMessage = ""
+            }
+
+            if actions.replyingTo?.id == message.id {
+                actions.cancelReply()
+            }
+        }
+    }
+
+    // MARK: - Importation PDF et photo
 
     private func handleFileImport(
         _ result: Result<[URL], Error>
     ) {
 
-        if let message = files.message(from: result) {
-            messages.append(message)
+        guard let file = files.readFile(from: result) else {
+            return
+        }
+
+        let newMessage = Message(
+            conversationID: conversationID,
+            text: "",
+            date: .now,
+            isSentByMe: true,
+            imageData: file.data,
+            imageName: file.name
+        )
+
+        modelContext.insert(newMessage)
+
+        saveChanges {
+            print("Fichier envoyé : \(file.name)")
+        }
+    }
+
+    // MARK: - Sauvegarde SwiftData
+
+    private func saveChanges(
+        completion: (() -> Void)? = nil
+    ) {
+
+        do {
+
+            try modelContext.save()
+
+            completion?()
+
+        } catch {
+
+            print(
+                "Erreur SwiftData : \(error.localizedDescription)"
+            )
+
+            saveError = error.localizedDescription
         }
     }
 }

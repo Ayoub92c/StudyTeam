@@ -26,7 +26,7 @@ class StudentProfil: Profil {
         self.needsHelp = needsHelp //besoin d'aide
         self.indicators = indicators
         self.problems = problems
-        super.init(firstName: firstName, lastName: lastName, age: age, role: role, image: image)
+        super.init(firstName: firstName, lastName: lastName, age: age, role: role, image: image, id: UUID())
     }
 }
 

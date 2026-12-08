@@ -6,25 +6,42 @@ final class MessageFileManager: ObservableObject {
 
     @Published var showFileImporter = false
 
-    func message(from result: Result<[URL], Error>) -> Message? {
+    func readFile(
+        from result: Result<[URL], Error>
+    ) -> (data: Data, name: String)? {
 
         switch result {
 
         case .success(let urls):
 
-            guard let fichier = urls.first else {
+            guard let url = urls.first else {
                 return nil
             }
 
-            return Message(
-                text: "📎 \(fichier.lastPathComponent)",
-                date: .now,
-                isSentByMe: true
-            )
+            let access = url.startAccessingSecurityScopedResource()
+
+            defer {
+                if access {
+                    url.stopAccessingSecurityScopedResource()
+                }
+            }
+
+            do {
+                let data = try Data(contentsOf: url)
+
+                return (
+                    data: data,
+                    name: url.lastPathComponent
+                )
+
+            } catch {
+                print("Erreur de lecture du fichier : \(error.localizedDescription)")
+                return nil
+            }
 
         case .failure(let error):
 
-            print("Erreur fichier : \(error.localizedDescription)")
+            print("Erreur d'importation : \(error.localizedDescription)")
             return nil
         }
     }

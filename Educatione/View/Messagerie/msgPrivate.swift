@@ -1,5 +1,6 @@
 
 import SwiftUI
+import SwiftData
 
 struct msgPrivate: View {
 
@@ -12,5 +13,13 @@ struct msgPrivate: View {
 
 #Preview {
     msgPrivate(student: students[0])
+        .modelContainer(
+            for: [
+                Profil.self,
+                StudentProfil.self,
+                TeacherAssistantProfil.self,
+                Message.self
+            ],
+            inMemory: true
+        )
 }
- 
