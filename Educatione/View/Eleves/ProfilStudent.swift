@@ -38,7 +38,7 @@ struct ProfilStudent: View {
                 
                 Text(profilStudent.note)
                 
-                ForEach(profilStudent.indicators!, id: \.self) { students in
+                ForEach(profilStudent.indicators ?? [], id: \.self) { students in
                        
                         HStack {
                             Image(systemName: students.image)

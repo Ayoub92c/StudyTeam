@@ -32,9 +32,9 @@ class StudentProfil: Profil {
 
 var students : [StudentProfil] = [StudentProfil(firstName: "Sophie", lastName: "Dubois", age: 17, grade:  .premiere , role:  .teacher , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Sophie", indicators: [.memoryProblem], problems: [.hpi]),
                                   StudentProfil(firstName: "Lucas", lastName: "Dubont", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucas", indicators: [.goodComprehension], problems: [.needHelp]),
-                                  StudentProfil(firstName: "Lucia", lastName: "Caminos", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucia", indicators: [], problems: []),
-                                  StudentProfil(firstName: "Patrice", lastName: "Costa", age: 17, grade:  .premiere , role:  .teacher , subject: .francais, note: "Élèves sérieuse et demandeur de travail", image: "Patrice", indicators: [], problems: []),
-                                  StudentProfil(firstName: "Anne", lastName: "Hulo", age: 17, grade:  .premiere , role:  .assistant , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "aesh", indicators: [.goodComprehension, .concentrationDifficulty], problems: [])]
+                                  StudentProfil(firstName: "Lucia", lastName: "Caminos", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucia", indicators: nil , problems: nil),
+                                  StudentProfil(firstName: "Patrice", lastName: "Costa", age: 17, grade:  .premiere , role:  .teacher , subject: .francais, note: "Élèves sérieuse et demandeur de travail", image: "Patrice", indicators: nil, problems: nil),
+                                  StudentProfil(firstName: "Anne", lastName: "Hulo", age: 17, grade:  .premiere , role:  .assistant , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "aesh", indicators: [.goodComprehension, .concentrationDifficulty], problems: nil)]
 
 
 enum Grades : Codable {

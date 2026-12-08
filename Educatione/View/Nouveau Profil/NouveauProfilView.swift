@@ -42,14 +42,14 @@ struct NouveauProfilView: View {
                 .padding(.top, 8)
 
             HStack {
-                Button {
-                    dismiss()
-                } label: {
-                    Text(createdStudent == nil ? "Annuler" : "Fermer")
-                        .font(.body)
-                        .foregroundStyle(Color.secondary)
-                }
-                .buttonStyle(.plain)
+    //                Button {
+    //                    dismiss()
+    //                } label: {
+    //                    Text(createdStudent == nil ? "Annuler" : "Fermer")
+    //                        .font(.body)
+    //                        .foregroundStyle(Color.secondary)
+    //                }
+    //                .buttonStyle(.plain)
 
                 Spacer()
 
@@ -502,7 +502,7 @@ struct NouveauProfilView: View {
                 .padding(.vertical, 14)
                 .foregroundStyle(.white)
                 .background(Color("subjectColor"))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .clipShape(Capsule())
             }
             
             Text("Conforme RGPD Éducation Nationale & Secret Professionnel Partagé")
@@ -535,7 +535,7 @@ struct NouveauProfilView: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.white.opacity(0.85))
-            .clipShape(RoundedRectangle(cornerRadius: 16))
+            .clipShape(RoundedRectangle(cornerRadius: 20))
     }
     
     //ajoute un élément à la sélection s'il n'y est pas, ou le retire s'il est déjà sélectionné
@@ -635,19 +635,20 @@ struct NouveauProfilView: View {
         draft.lastName = trimmedLast
         
         if let existingStudent = createdStudent {
-            let updated = draft.makeStudentProfil()
-            existingStudent.firstName = updated.firstName
-            existingStudent.lastName = updated.lastName
-            existingStudent.age = updated.age
-            existingStudent.grade = updated.grade
-            existingStudent.role = updated.role
-            existingStudent.subject = updated.subject
-            existingStudent.note = updated.note
-            existingStudent.needsHelp = updated.needsHelp
-            existingStudent.image = updated.image
-            existingStudent.indicators = updated.indicators
-            savedBannerText = "Modifications enregistrées"
-        } else {
+                    let updated = draft.makeStudentProfil()
+                    existingStudent.firstName = updated.firstName
+                    existingStudent.lastName = updated.lastName
+                    existingStudent.age = updated.age
+                    existingStudent.grade = updated.grade
+                    existingStudent.role = updated.role
+                    existingStudent.subject = updated.subject
+                    existingStudent.note = updated.note
+                    existingStudent.needsHelp = updated.needsHelp
+                    existingStudent.image = updated.image
+                    existingStudent.indicators = updated.indicators
+                    existingStudent.problems = updated.problems
+                    savedBannerText = "Modifications enregistrées"
+                } else {
             let newStudent = draft.makeStudentProfil()
             modelContext.insert(newStudent)
             createdStudent = newStudent
@@ -665,9 +666,11 @@ struct NouveauProfilView: View {
         }
     }
 }
+
     
     #Preview {
         NouveauProfilView()
             .modelContainer(for: StudentProfil.self, inMemory: true)
     }
+
 

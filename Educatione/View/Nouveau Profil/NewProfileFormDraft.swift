@@ -89,34 +89,39 @@ struct NewProfileFormDraft {
     }
 
     // Construit StudentProfil à partir du modèle Data.swift existant, sans modifier Data.swift.
-        func makeStudentProfil() -> StudentProfil {
-        let subjectsSummary = selectedSubjects.isEmpty
-            ? "Aucune matière"
-            : selectedSubjects.map(\.name).sorted().joined(separator: ", ")
-
+    
+    
+    func makeStudentProfil() -> StudentProfil {
         let primarySubject: Subject = selectedSubjects.first ?? .maths
 
-        var extraDetails: [String] = []
-        if !selectedSubjects.isEmpty {
-            extraDetails.append("Matières: \(subjectsSummary)")
-        }
-        if !selectedNeuroProfiles.isEmpty {
-            let neuroNames = selectedNeuroProfiles.map(\.name).sorted().joined(separator: ", ")
-            extraDetails.append("Profils: \(neuroNames)")
-        }
-        if !problemTags.isEmpty {
-            extraDetails.append("Tags: \(problemTags.joined(separator: ", "))")
-        }
-        extraDetails.append("AESH: \(Int(aeshHoursPerWeek))h/sem")
-        extraDetails.append("Police: \(recommendedFontSize)pt")
-        if quietSpaceAndExtraTime { extraDetails.append("Espace calme & tiers-temps") }
-        if voiceSynthesisAndAudio { extraDetails.append("Synthèse vocale") }
-        if needsHelp { extraDetails.append("Besoin d'aide") }
+        // 1. Mappons les tags sélectionnés vers StudentIndicator (pour les badges situés en bas de la StudentCard).
+        var indicatorsSet: Set<StudentIndicator> = []
+        var problemsSet: Set<StudentProblem> = []
 
-        let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        let combinedNote = ([trimmedNote] + extraDetails)
-            .filter { !$0.isEmpty }
-            .joined(separator: " | ")
+   
+        for tag in selectedNeuroProfiles {
+            switch tag {
+            case .troubleAttention, .TDAH:
+                indicatorsSet.insert(.concentrationDifficulty)
+            case .dys, .troubleOral, .autisme, .particulariteSensorielle, .coordination, .anxiete, .autreParticularite, .hpi:
+                indicatorsSet.insert(.memoryProblem)
+            default:
+                break
+            }
+        }
+
+        if needsHelp {
+            problemsSet.insert(.needHelp)
+        }
+
+        // 2.  image (si sur PhotosPicker — souvgarder into the file, else take draft.image)
+        var resolvedImageName = image
+        if let photoData, let savedPath = Self.savePhotoToCache(photoData) {
+            resolvedImageName = savedPath
+        }
+
+        // 3. court Description
+        let cardNote = "Description de l'élève"
 
         return StudentProfil(
             firstName: firstName.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -125,11 +130,22 @@ struct NewProfileFormDraft {
             grade: grade,
             role: role,
             subject: primarySubject,
-            note: combinedNote,
+            note: cardNote,
             needsHelp: needsHelp,
-            image: image,
-            indicators: [],
-            problems: []
+            image: resolvedImageName,
+            indicators: Array(indicatorsSet),
+            problems: Array(problemsSet)
         )
     }
+
+    private static func savePhotoToCache(_ data: Data) -> String? {
+        let fileName = "student_photo_\(UUID().uuidString).jpg"
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+        do {
+            try data.write(to: url, options: .atomic)
+            return url.path
+        } catch {
+            return nil
+        }
     }
+}
