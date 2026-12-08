@@ -112,7 +112,7 @@ struct NewProfileFormDraft {
             }
 
             if needsHelp {
-                problemsSet.insert(.needHelp)
+                problemsSet = .needHelp
             }
             if hasGoodComprehension {
             indicatorsSet.insert(.goodComprehension) // AJOUT : .goodComprehension si sélectionné

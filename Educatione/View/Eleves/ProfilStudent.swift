@@ -289,9 +289,9 @@ struct ProfilStudent: View {
         }
         
         let indicators = profilStudent.indicators ?? []
-        let problems = profilStudent.problems ?? []
+        let problems = profilStudent.problems ?? nil
         
-        if !indicators.isEmpty || !problems.isEmpty {
+        if !indicators.isEmpty || problems != nil {
             sectionCard(title: "Indicateurs & particularités", systemImage: "sparkles") {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(indicators, id: \.self) { indicator in
@@ -307,15 +307,15 @@ struct ProfilStudent: View {
                         .clipShape(RoundedRectangle(cornerRadius: 20))
                     }
                     
-                    ForEach(problems, id: \.self) { problem in
-                        Text(problem.name)
+//                    ForEach(problems, id: \.self) { problem in
+                    Text(problems?.name ?? "")
                             .font(.caption.bold())
                             .foregroundStyle(.white)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 8)
-                            .background(problem.color)
+                            .background(problems?.color)
                             .clipShape(RoundedRectangle(cornerRadius: 20))
-                    }
+//                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
