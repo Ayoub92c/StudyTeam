@@ -19,7 +19,40 @@ class StudentProfil: Profil {
     var indicators : [StudentIndicator]? // Pour profil étudiant
     var problems : StudentProblem?
     
-    init(firstName: String, lastName: String, age: Int, grade:  Grades, role :  Roles, subject : Subject, note : String, needsHelp : Bool = false, image : String, indicators : [StudentIndicator]?, problems : StudentProblem? ) {
+    
+    // Champs supplémentaires pour les nouveaux formulaires issus de NouveauProfilView (resteront à `nil` pour les enregistrements existants)
+        var photoData : Data?
+        var selectedSubjectsRaw : [String]?
+        var neuroTagsRaw : [String]?
+        var quietSpaceAndExtraTime : Bool?
+        var voiceSynthesisAndAudio : Bool?
+        var aeshHoursPerWeek : Double?
+        var recommendedFontSize : Int?
+        var problemTags : [String]?
+    
+    
+    init(
+        firstName: String,
+        lastName: String,
+        age: Int,
+        grade:  Grades,
+        role :  Roles,
+        subject : Subject,
+        note : String,
+        needsHelp : Bool = false,
+        image : String,
+        indicators : [StudentIndicator]?,
+        problems : StudentProblem?, //.hpi, .needHelp, etc
+    //new
+        photoData: Data? = nil,
+        selectedSubjectsRaw: [String]? = nil,
+        neuroTagsRaw: [String]? = nil,
+        quietSpaceAndExtraTime: Bool? = nil,
+        voiceSynthesisAndAudio: Bool? = nil,
+        aeshHoursPerWeek: Double? = nil,
+        recommendedFontSize: Int? = nil,
+        problemTags: [String]? = nil  //«Tags de vigilance»
+    ) {
         self.grade = grade
         self.subject = subject
         self.note = note
@@ -27,6 +60,15 @@ class StudentProfil: Profil {
         self.indicators = indicators
         self.problems = problems
         super.init(firstName: firstName, lastName: lastName, age: age, role: role, image: image)
+        //new
+        self.photoData = photoData
+        self.selectedSubjectsRaw = selectedSubjectsRaw
+        self.neuroTagsRaw = neuroTagsRaw
+        self.quietSpaceAndExtraTime = quietSpaceAndExtraTime
+        self.voiceSynthesisAndAudio = voiceSynthesisAndAudio
+        self.aeshHoursPerWeek = aeshHoursPerWeek
+        self.recommendedFontSize = recommendedFontSize
+        self.problemTags = problemTags
     }
 }
 

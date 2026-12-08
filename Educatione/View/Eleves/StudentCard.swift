@@ -1,8 +1,19 @@
+// StudentCard.swift
+
 import SwiftUI
+import UIKit 
 
 struct StudentCard: View {
     
     var studentCard : StudentProfil
+    
+    // AJOUT : récupère les tags de neurodiversité dans NouveauProfilView
+    private var cardNeuroTags: [Tags] {
+        guard let names = studentCard.neuroTagsRaw, !names.isEmpty else { return [] }
+        return names.compactMap { name in
+            Tags.allCases.first { $0.name == name }
+        }
+    }
     
     var body: some View {
         
@@ -17,10 +28,27 @@ struct StudentCard: View {
                     HStack(alignment: .top) {
                         HStack {
                             
-                            Image(studentCard.image)
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width : 70)
+                            // AJOUT : affichage prioritaire de la photo sélectionnée (photoData / fichier cache) avec repli sur l'image d'origine
+                            if let data = studentCard.photoData, let uiImage = UIImage(data: data) {
+                                Image(uiImage: uiImage)
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 70, height: 70)
+                                    .clipShape(Circle())
+                            } else if !studentCard.image.isEmpty,
+                                      FileManager.default.fileExists(atPath: studentCard.image),
+                                      let uiImage = UIImage(contentsOfFile: studentCard.image) {
+                                Image(uiImage: uiImage)
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 70, height: 70)
+                                    .clipShape(Circle())
+                            } else {
+                                Image(studentCard.image)
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width : 70)
+                            }
                             
                             VStack(alignment: .leading) {
                                 
@@ -36,36 +64,63 @@ struct StudentCard: View {
                                 Text(studentCard.note)
                                     .font(.system(size : 10))
                                     .foregroundStyle(.gray)
+                                    .lineLimit(1) // AJOUT : limite la première ligne de la note sur la carte
                             }
                         }
                         Spacer()
                         
-                        
-                        Text(studentCard.problems?.name ?? "" )
-                            .padding(8)
-                            .background(studentCard.problems?.color)
-                            .clipShape(RoundedRectangle(cornerRadius: 20))
-                            .font(.system(size: 12))
-                            .bold()
-                            .foregroundStyle(.white)
-                        
+                        // MODIF : remplacement du badge fixe "Test" par l'indicateur d'aide si activé
+                        if studentCard.needsHelp {
+                            Text("Aide")
+                                .font(.caption.bold())
+                                .foregroundStyle(.white)
+                                .padding(6)
+                                .background(.orange)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
                     }
                     
                     HStack /*4*/ {
                         
-                        ForEach(studentCard.indicators ?? [], id: \.self) { students in
-                               
+                        // MODIF : affiche les vrais tags de neurodiversité si présents, sinon garde les indicators d'origine
+                        if !cardNeuroTags.isEmpty {
+                            ForEach(cardNeuroTags.prefix(2), id: \.self) { tag in
                                 HStack {
-                                    Image(systemName: students.image)
-                                    Text(students.name)
+                                    Text(tag.name)
+                                        .lineLimit(1)
                                 }
                                 .padding(8)
-                                .background(students.color)
+                                .background(tag.color)
                                 .clipShape(RoundedRectangle(cornerRadius: 20))
                                 .font(.system(size: 12))
                                 .bold()
                                 .foregroundStyle(.white)
-                        } //Fin de la boucle
+                            }
+                            
+                            if cardNeuroTags.count > 2 {
+                                Text("+\(cardNeuroTags.count - 2)")
+                                    .padding(8)
+                                    .background(Color.secondary.opacity(0.25))
+                                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                                    .font(.system(size: 12))
+                                    .bold()
+                                    .foregroundStyle(.primary)
+                            }
+                        } else {
+                            ForEach(studentCard.indicators ?? [], id: \.self) { students in
+                                   
+                                    HStack {
+                                        Image(systemName: students.image)
+                                        Text(students.name)
+                                    }
+                                    .padding(8)
+                                    .background(students.color)
+                                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                                    .font(.system(size: 12))
+                                    .bold()
+                                    .foregroundStyle(.white)
+                            } //Fin de la boucle
+                        }
                         
                         Spacer()
                         
