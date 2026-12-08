@@ -6,4 +6,5 @@ struct Message: Identifiable {
     var date: Date
     var isSentByMe: Bool
     var replyToText: String? = nil
+    var isDeleted: Bool = false
 }
