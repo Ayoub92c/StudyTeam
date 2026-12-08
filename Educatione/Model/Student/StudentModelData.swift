@@ -17,9 +17,9 @@ class StudentProfil: Profil {
     var note : String// Pour profil étudiant
     var needsHelp : Bool //si l'élève a besoin d'aide
     var indicators : [StudentIndicator]? // Pour profil étudiant
-    var problems : [StudentProblem]?
+    var problems : StudentProblem?
     
-    init(firstName: String, lastName: String, age: Int, grade:  Grades, role :  Roles, subject : Subject, note : String, needsHelp : Bool = false, image : String, indicators : [StudentIndicator]?, problems : [StudentProblem]? ) {
+    init(firstName: String, lastName: String, age: Int, grade:  Grades, role :  Roles, subject : Subject, note : String, needsHelp : Bool = false, image : String, indicators : [StudentIndicator]?, problems : StudentProblem? ) {
         self.grade = grade
         self.subject = subject
         self.note = note
@@ -30,14 +30,14 @@ class StudentProfil: Profil {
     }
 }
 
-var students : [StudentProfil] = [StudentProfil(firstName: "Sophie", lastName: "Dubois", age: 17, grade:  .premiere , role:  .teacher , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Sophie", indicators: [.memoryProblem], problems: [.hpi]),
-                                  StudentProfil(firstName: "Lucas", lastName: "Dubont", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucas", indicators: [.goodComprehension], problems: [.needHelp]),
+var students : [StudentProfil] = [StudentProfil(firstName: "Sophie", lastName: "Dubois", age: 17, grade:  .premiere , role:  .teacher , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Sophie", indicators: [.memoryProblem], problems: .hpi),
+                                  StudentProfil(firstName: "Lucas", lastName: "Dubont", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucas", indicators: [.goodComprehension], problems: .needHelp),
                                   StudentProfil(firstName: "Lucia", lastName: "Caminos", age: 17, grade:  .premiere , role:  .student , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "Lucia", indicators: nil , problems: nil),
                                   StudentProfil(firstName: "Patrice", lastName: "Costa", age: 17, grade:  .premiere , role:  .teacher , subject: .francais, note: "Élèves sérieuse et demandeur de travail", image: "Patrice", indicators: nil, problems: nil),
                                   StudentProfil(firstName: "Anne", lastName: "Hulo", age: 17, grade:  .premiere , role:  .assistant , subject: .anglais, note: "Élèves sérieuse et demandeur de travail", image: "aesh", indicators: [.goodComprehension, .concentrationDifficulty], problems: nil)]
 
 
-enum Grades : Codable {
+enum Grades : String {
     
     case second, premiere , terminale, sixieme, cinquieme, quatriemeC, troisieme //Collège : + "6ème", "5ème", "4ème C", "3ème"
     
@@ -62,7 +62,9 @@ enum Grades : Codable {
     }
 }
 
-enum StudentProblem: Codable {
+extension Grades: nonisolated Codable {}
+
+enum StudentProblem: String, Codable {
     case hpi, needHelp
     
     var name: String {
@@ -84,7 +86,7 @@ enum StudentProblem: Codable {
     }
 }
 
-enum StudentIndicator: Codable{
+enum StudentIndicator: String, Codable{
     case memoryProblem, goodComprehension, concentrationDifficulty
     
     var name: String {
@@ -164,6 +166,8 @@ enum Subject: String, Codable, CaseIterable, Hashable {
         }
     }
 }
+
+//enum 
 
 func studentDataInsert(context: ModelContext) {
     let descriptor = FetchDescriptor<StudentProfil>()

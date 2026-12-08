@@ -4,7 +4,7 @@ import SwiftUI
 
 @available(iOS 26, *)
 @Model
-class Profil : Equatable , Hashable {
+class Profil : Equatable {
     var firstName : String
     var lastName : String
     var age : Int
@@ -20,7 +20,7 @@ class Profil : Equatable , Hashable {
     }
 }
 
-enum Roles : Codable {
+enum Roles : String {
     case teacher, student , assistant
     
     var name : String {
@@ -35,3 +35,5 @@ enum Roles : Codable {
         }
     }
 }
+
+extension Roles: nonisolated Codable {}
