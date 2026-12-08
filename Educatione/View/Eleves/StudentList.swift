@@ -5,20 +5,20 @@ struct StudentList: View {
     
    @State var search: String = ""
     
-//    var statut: [StudentProfil] = students
+  @Query var statut: [StudentProfil] 
     @Environment(\.modelContext) private var modelContext
-    @Query private var students: [StudentProfil]
+//    @Query private var students: [StudentProfil]
     
-//    var filteredUsers: [StudentProfil] {
-//        if search.isEmpty {
-//            return statut
-//        } else {
-//            return statut.filter {
-//                "\($0.firstName) \($0.lastName)"
-//                    .localizedCaseInsensitiveContains(search)
-//            }
-//        }
-//    }
+    var filteredUsers: [StudentProfil] {
+        if search.isEmpty {
+            return statut
+        } else {
+            return statut.filter {
+                "\($0.firstName) \($0.lastName)"
+                    .localizedCaseInsensitiveContains(search)
+            }
+        }
+    }
     
     var body: some View {
       
@@ -49,7 +49,7 @@ struct StudentList: View {
                         
                         LazyVStack {
                             
-                            ForEach(students, id: \.self) { students in
+                            ForEach(filteredUsers, id: \.self) { students in
                                 NavigationLink (destination: ProfilStudent(profilStudent: students), label: {
                                     
                                     StudentCard(studentCard: students).glassEffect(.regular.interactive(), in: .textInputBorder).padding()
@@ -60,7 +60,7 @@ struct StudentList: View {
                 }
             }.navigationTitle("Mes Élèves")
             .navigationBarItems(trailing: NavigationLink(destination: NouveauProfilView(), label: {
-                    Text("Ajouter")
+                    Image(systemName: "plus")
                 }))
         }// Fin de la NavigationStack
     }

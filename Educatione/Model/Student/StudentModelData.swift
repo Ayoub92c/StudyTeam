@@ -165,3 +165,15 @@ enum Subject: String, Codable, CaseIterable, Hashable {
     }
 }
 
+func studentDataInsert(context: ModelContext) {
+    let descriptor = FetchDescriptor<StudentProfil>()
+    let existingCount = (try? context.fetchCount(descriptor)) ?? 0
+        guard existingCount == 0 else { return }
+    for student in students {
+        context.insert(student)
+    }
+}
+
+
+
+

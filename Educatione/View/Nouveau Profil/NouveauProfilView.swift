@@ -80,7 +80,7 @@ struct NouveauProfilView: View {
         }
         .background(Color("backgroundColor").ignoresSafeArea())
         .alert("Champs incomplets", isPresented: $showValidationAlert) {
-            Button("OK", role: .cancel) {}
+                Button("OK", role: .cancel) {}
         } message: {
             Text(validationMessage)
         }

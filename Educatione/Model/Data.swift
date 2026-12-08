@@ -4,7 +4,7 @@ import SwiftUI
 
 @available(iOS 26, *)
 @Model
-class Profil {
+class Profil : Equatable , Hashable {
     var firstName : String
     var lastName : String
     var age : Int

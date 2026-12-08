@@ -50,8 +50,6 @@ struct PostsView: View {
                         ListePostsMultiTags(tagsSelectionnes: Array(selectedTags))
                     }
                     
-                    
-                    
                 }
                 Button{
                     showModal.toggle()
@@ -61,7 +59,7 @@ struct PostsView: View {
             }
         }.sheet(isPresented: $showModal) {
             TagsSelectionFilter(dismissModal: $showModal, showedPosts: $showedPosts, selectedTypes: $selectedTags)
-            }
+        }
     }
 }
 
@@ -137,7 +135,6 @@ struct TagsSelectionFilter: View {
         }
     }
 }
-
 
 @Observable
 class ContentViewModel {

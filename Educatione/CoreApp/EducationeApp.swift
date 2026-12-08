@@ -10,11 +10,11 @@ struct EducationeApp: App {
             switch result {
             case .success(let container):
                 seedIfNeeded(context: container.mainContext)
+                studentDataInsert(context: container.mainContext)
+
             case .failure(let error):
                 print("Erreur SwiftData : \(error)")
             }
         }
-        
     }
-    
 }
