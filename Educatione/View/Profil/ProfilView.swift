@@ -6,22 +6,145 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct ProfilView: View {
-    @State var userProfil = teachers[0]
+    @Environment(\.modelContext) var dbContext
+    @Query(sort: \Posts.datePost) private var tousLesPosts: [Posts]
+    @Query private var userProfil: [TeacherAssistantProfil]
+    @Query var statut: [StudentProfil]
+    private var postsBookmarked: [Posts] {
+        return tousLesPosts.filter { post in
+            post.isBookmarked
+        }
+    }
+    private var postsFromUser: [Posts] {
+        guard let currentUser = userProfil.first else {
+                return []
+            }
+            
+            return tousLesPosts.filter { post in
+                post.user == currentUser
+            }
+    }
+    private var currentUser: TeacherAssistantProfil{
+        if userProfil.isEmpty {
+            return teachers[0]
+        }
+        return userProfil[0]
+    }
+    
     var body: some View {
         ZStack{
             Color(.background)
                 .ignoresSafeArea()
             VStack{
-                    Image(userProfil.image)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width : 200)
+                Image(currentUser.image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width : 200)
                     
-                    Text("\(userProfil.firstName) \(userProfil.lastName)")
+                Text("\(currentUser.firstName) \(currentUser.lastName)")
+                    .bold()
+                    .font(.title)
+                Text(currentUser.role.name)
+                    .font(.title3)
+                Text("Élèves à charge : \(statut.count)")
+                    .bold()
+                    .padding(5)
+                    .background(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+                if !postsBookmarked.isEmpty{
+                    Text("Mes signets")
                         .bold()
-                        .font(.title)
+                        .font(.title3)
+                        .padding(.horizontal)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Divider().padding(.horizontal)
+                    ScrollView(.vertical, showsIndicators: false){
+                        VStack{
+                            ForEach(postsBookmarked, id: \.self){post in
+                                VStack(alignment: .leading){
+                                    HStack{
+                                        Image(post.user!.image).resizable().scaledToFit().frame(width: 40)
+                                        VStack(alignment: .leading){
+                                            HStack{
+                                                Text("\(post.user!.firstName) \(post.user!.lastName)").font(.caption).bold().foregroundStyle(.secondary)
+                                                Spacer()
+                                                Text(post.datePost, format: .dateTime.day().month(.wide).year()).foregroundStyle(.secondary).font(.caption)
+                                                
+                                            }
+                                            Text(post.titlePost).bold()
+                                        }
+                                    }
+                                    Text(post.textPost).font(.body)
+                                        .fontWeight(.medium)
+                                        .lineSpacing(4)
+                                        .foregroundStyle(.secondary)
+                                        .frame(maxWidth: 200, maxHeight: 200)
+                                    HStack{
+                                        ForEach(post.tagsPost, id: \.self){tag in
+                                            Text(tag.name).font(.caption).foregroundStyle(tag.color)
+                                                .bold()
+                                                .padding(7)
+                                                .background(tag.color.opacity(0.5))
+                                                .clipShape(RoundedRectangle(cornerRadius: 20))
+                                        }
+                                        Spacer()
+                                        Button{
+                                            post.isLiked.toggle()
+                                        } label: {
+                                            Image(systemName: post.isLiked ? "heart.fill" : "heart").foregroundStyle(.secondary)
+                                        }
+                                        Button{
+                                            post.isBookmarked.toggle()
+                                        } label: {
+                                            Image(systemName: post.isBookmarked ? "bookmark.fill" : "bookmark").foregroundStyle(.secondary)
+                                        }
+                                    }
+                                }.padding().background(.white)
+                                    .clipShape(RoundedRectangle(cornerRadius: 20)).padding(.horizontal)
+                            }
+                        }
+                    }
+                }
+                if !postsFromUser.isEmpty{
+                    Text("Mes posts")
+                        .bold()
+                        .font(.title3)
+                        .padding(.horizontal)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Divider().padding(.horizontal)
+                    ScrollView(.vertical, showsIndicators: false){
+                        VStack{
+                            ForEach(postsFromUser, id: \.self){post in
+                                VStack(alignment: .leading){
+                                    Text(post.titlePost).bold()
+                                    Text(post.textPost).font(.body)
+                                        .fontWeight(.medium)
+                                        .lineSpacing(4)
+                                        .foregroundStyle(.secondary)
+                                        .frame(maxWidth: 200, maxHeight: 200)
+                                    HStack{
+                                        ForEach(post.tagsPost, id: \.self){tag in
+                                            Text(tag.name).font(.caption).foregroundStyle(tag.color)
+                                                .bold()
+                                                .padding(7)
+                                                .background(tag.color.opacity(0.5))
+                                                .clipShape(RoundedRectangle(cornerRadius: 20))
+                                        }
+                                        Spacer()
+                                        Text(post.datePost, format: .dateTime.day().month(.wide).year()).foregroundStyle(.secondary).font(.caption)
+                                    }
+                                }.padding().background(.white)
+                                    .clipShape(RoundedRectangle(cornerRadius: 20)).padding(.horizontal)
+                            }
+                        }
+                    }
+                }
+            
             }
         }
     }

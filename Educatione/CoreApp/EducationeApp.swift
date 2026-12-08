@@ -11,7 +11,7 @@ struct EducationeApp: App {
             case .success(let container):
                 postDataInsert(context: container.mainContext)
                 studentDataInsert(context: container.mainContext)
-
+                userProfilDataInsert(context: container.mainContext)
             case .failure(let error):
                 print("Erreur SwiftData : \(error)")
             }
