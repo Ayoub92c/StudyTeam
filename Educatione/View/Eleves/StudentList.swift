@@ -5,9 +5,9 @@ struct StudentList: View {
     
    @State var search: String = ""
     
-  @Query var statut: [StudentProfil] 
+    @Query var statut: [StudentProfil] 
     @Environment(\.modelContext) private var modelContext
-//    @Query private var students: [StudentProfil]
+
     
     var filteredUsers: [StudentProfil] {
         if search.isEmpty {

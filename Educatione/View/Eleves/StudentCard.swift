@@ -48,7 +48,7 @@ struct StudentCard: View {
                     
                     HStack /*4*/ {
                         
-                        ForEach(studentCard.indicators!, id: \.self) { students in
+                        ForEach(studentCard.indicators ?? [], id: \.self) { students in
                                
                                 HStack {
                                     Image(systemName: students.image)
