@@ -25,6 +25,7 @@ struct NewProfileFormDraft {
 
     // 3. (Profil neurodiversity & particularités)
     var selectedNeuroProfiles: Set<Tags> = [.hpi, .autreParticularite]
+    var hasGoodComprehension: Bool = false // AJOUT : état pour "Bonne compréhension"
 
     // 4. (Dispositifs et aménagements en classe)
     var quietSpaceAndExtraTime: Bool = true
@@ -92,51 +93,68 @@ struct NewProfileFormDraft {
     
     
     func makeStudentProfil() -> StudentProfil {
-        let primarySubject: Subject = selectedSubjects.first ?? .maths
+            let primarySubject: Subject = selectedSubjects.first ?? .maths
 
-        // 1. Mappons les tags sélectionnés vers StudentIndicator (pour les badges situés en bas de la StudentCard).
-        var indicatorsSet: Set<StudentIndicator> = []
-        var problemsSet: Set<StudentProblem> = []
+            // 1. Mappons les tags sélectionnés vers StudentIndicator (pour les badges situés en bas de la StudentCard).
+            var indicatorsSet: Set<StudentIndicator> = []
+            var problemsSet: Set<StudentProblem> = []
+        
 
-   
-        for tag in selectedNeuroProfiles {
-            switch tag {
-            case .troubleAttention, .TDAH:
-                indicatorsSet.insert(.concentrationDifficulty)
-            case .dys, .troubleOral, .autisme, .particulariteSensorielle, .coordination, .anxiete, .autreParticularite, .hpi:
-                indicatorsSet.insert(.memoryProblem)
-            default:
-                break
+            for tag in selectedNeuroProfiles {
+                switch tag {
+                case .troubleAttention, .TDAH:
+                    indicatorsSet.insert(.concentrationDifficulty)
+                case .dys, .troubleOral, .autisme, .particulariteSensorielle, .coordination, .anxiete, .autreParticularite, .hpi:
+                    indicatorsSet.insert(.memoryProblem)
+                default:
+                    break
+                }
             }
+
+            if needsHelp {
+                problemsSet.insert(.needHelp)
+            }
+            if hasGoodComprehension {
+            indicatorsSet.insert(.goodComprehension) // AJOUT : .goodComprehension si sélectionné
         }
 
-        if needsHelp {
-            problemsSet.insert(.needHelp)
+            // 2. Image (si sur PhotosPicker — sauvegarder into the file, else take draft.image)
+            var resolvedImageName = image
+            if let photoData, let savedPath = Self.savePhotoToCache(photoData) {
+                resolvedImageName = savedPath
+            }
+
+            // 3. Première ligne de la note (ou texte de repli si vide)
+            let firstLine = note
+                .components(separatedBy: .newlines)
+                .first?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let cardNote = firstLine.isEmpty ? "Aucune note" : firstLine
+
+            return StudentProfil(
+                firstName: firstName.trimmingCharacters(in: .whitespacesAndNewlines),
+                lastName: lastName.trimmingCharacters(in: .whitespacesAndNewlines),
+                age: age,
+                grade: grade,
+                role: role,
+                subject: primarySubject,
+                note: cardNote,
+                needsHelp: needsHelp,
+                image: resolvedImageName,
+                indicators: Array(indicatorsSet),
+                problems: Array(problemsSet),
+                photoData: photoData,
+                selectedSubjectsRaw: Array(selectedSubjects).map(\.rawValue),
+                neuroTagsRaw: Array(selectedNeuroProfiles).map(\.name),
+                quietSpaceAndExtraTime: quietSpaceAndExtraTime,
+                voiceSynthesisAndAudio: voiceSynthesisAndAudio,
+                aeshHoursPerWeek: aeshHoursPerWeek,
+                recommendedFontSize: recommendedFontSize,
+                problemTags: problemTags
+            )
         }
-
-        // 2.  image (si sur PhotosPicker — souvgarder into the file, else take draft.image)
-        var resolvedImageName = image
-        if let photoData, let savedPath = Self.savePhotoToCache(photoData) {
-            resolvedImageName = savedPath
-        }
-
-        // 3. court Description
-        let cardNote = "Description de l'élève"
-
-        return StudentProfil(
-            firstName: firstName.trimmingCharacters(in: .whitespacesAndNewlines),
-            lastName: lastName.trimmingCharacters(in: .whitespacesAndNewlines),
-            age: age,
-            grade: grade,
-            role: role,
-            subject: primarySubject,
-            note: cardNote,
-            needsHelp: needsHelp,
-            image: resolvedImageName,
-            indicators: Array(indicatorsSet),
-            problems: Array(problemsSet)
-        )
-    }
+    
+    
 
     private static func savePhotoToCache(_ data: Data) -> String? {
         let fileName = "student_photo_\(UUID().uuidString).jpg"

@@ -291,6 +291,30 @@ struct NouveauProfilView: View {
                         }
                         .buttonStyle(.plain)
                     }
+                    
+                    // AJOUT : bouton "Bonne compréhension" (vert si sélectionné) dans la case vide de la grille
+                    let isGoodComprehension = draft.hasGoodComprehension
+                    Button {
+                        draft.hasGoodComprehension.toggle()
+                    } label: {
+                        HStack(spacing: 4) {
+                            if isGoodComprehension {
+                                Image(systemName: "checkmark")
+                                    .font(.caption.weight(.bold))
+                            }
+                            Text(StudentIndicator.goodComprehension.name)
+                                .font(.caption.weight(.medium))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 8)
+                        .background(isGoodComprehension ? Color.green : Color(("backgroundColor")))
+                        .foregroundStyle(isGoodComprehension ? .white : .primary)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
