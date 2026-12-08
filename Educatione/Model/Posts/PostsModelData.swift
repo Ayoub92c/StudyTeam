@@ -38,8 +38,6 @@ final class Posts {
     }
 }
 
-var user1 = StudentProfil(firstName: "Oscar", lastName: "Piastri", age: 25, grade: .premiere, role: .assistant, subject: .anglais, note: "Podium dernier GP", image: "", indicators: [], problems: [])
-
 var posts = [
     Posts(user: teachers[0],
           textPost: """

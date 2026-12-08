@@ -96,7 +96,7 @@ struct NewProfileFormDraft {
 
         // 1. Mappons les tags sélectionnés vers StudentIndicator (pour les badges situés en bas de la StudentCard).
         var indicatorsSet: Set<StudentIndicator> = []
-        var problemsSet: Set<StudentProblem> = []
+        var problemsSet: StudentProblem? = nil
 
    
         for tag in selectedNeuroProfiles {
@@ -111,7 +111,7 @@ struct NewProfileFormDraft {
         }
 
         if needsHelp {
-            problemsSet.insert(.needHelp)
+            problemsSet = .needHelp
         }
 
         // 2.  image (si sur PhotosPicker — souvgarder into the file, else take draft.image)
@@ -134,7 +134,7 @@ struct NewProfileFormDraft {
             needsHelp: needsHelp,
             image: resolvedImageName,
             indicators: Array(indicatorsSet),
-            problems: Array(problemsSet)
+            problems: problemsSet
         )
     }
 

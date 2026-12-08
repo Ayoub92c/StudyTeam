@@ -12,9 +12,9 @@ struct StudentCard: View {
             
             HStack {
                 
-                VStack (alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 20) {
                     
-                    HStack (alignment: .top){
+                    HStack(alignment: .top) {
                         HStack {
                             
                             Image(studentCard.image)
@@ -40,10 +40,15 @@ struct StudentCard: View {
                         }
                         Spacer()
                         
-                        Text("Test")
-                            .padding(6)
-                            .background(.brown)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
+                        
+                        Text(studentCard.problems?.name ?? "" )
+                            .padding(8)
+                            .background(studentCard.problems?.color)
+                            .clipShape(RoundedRectangle(cornerRadius: 20))
+                            .font(.system(size: 12))
+                            .bold()
+                            .foregroundStyle(.white)
+                        
                     }
                     
                     HStack /*4*/ {

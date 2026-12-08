@@ -5,25 +5,14 @@ import SwiftUI
 
 @available(iOS 26, *)
 @Model
-class Profil: Equatable, Hashable {
-
-    var id: UUID?
-
-    var firstName: String
-    var lastName: String
-    var age: Int
-    var role: Roles
-    var image: String
-
-    init(
-        firstName: String,
-        lastName: String,
-        age: Int,
-        role: Roles,
-        image: String,
-        id: UUID? = UUID()
-    ) {
-        self.id = id
+class Profil : Equatable {
+    var firstName : String
+    var lastName : String
+    var age : Int
+    var role : Roles
+    var image : String
+    
+    init(firstName: String, lastName: String, age: Int, role: Roles, image: String) {
         self.firstName = firstName
         self.lastName = lastName
         self.age = age
@@ -32,12 +21,10 @@ class Profil: Equatable, Hashable {
     }
 }
 
-enum Roles: Codable {
-    case teacher
-    case student
-    case assistant
-
-    var name: String {
+enum Roles : String {
+    case teacher, student , assistant
+    
+    var name : String {
         switch self {
         case .teacher:
             return "Prof"
@@ -48,3 +35,5 @@ enum Roles: Codable {
         }
     }
 }
+
+extension Roles: nonisolated Codable {}
