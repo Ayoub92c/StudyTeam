@@ -81,10 +81,27 @@ struct StudentCard: View {
                     }
                     
                     HStack /*4*/ {
-                        
+                        let hasGoodComprehension = studentCard.indicators?.contains(.goodComprehension) == true
+
+                        // AJOUT : affiche le badge vert "Bonne compréhension" s'il est présent dans indicators
+                        if hasGoodComprehension {
+                            HStack {
+                                Image(systemName: StudentIndicator.goodComprehension.image)
+                                Text(StudentIndicator.goodComprehension.name)
+                                    .lineLimit(1)
+                            }
+                            .padding(8)
+                            .background(StudentIndicator.goodComprehension.color)
+                            .clipShape(RoundedRectangle(cornerRadius: 20))
+                            .font(.system(size: 12))
+                            .bold()
+                            .foregroundStyle(.white)
+                        }
+
                         // MODIF : affiche les vrais tags de neurodiversité si présents, sinon garde les indicators d'origine
                         if !cardNeuroTags.isEmpty {
-                            ForEach(cardNeuroTags.prefix(2), id: \.self) { tag in
+                            let maxNeuroTags = hasGoodComprehension ? 1 : 2
+                            ForEach(cardNeuroTags.prefix(maxNeuroTags), id: \.self) { tag in
                                 HStack {
                                     Text(tag.name)
                                         .lineLimit(1)
@@ -96,9 +113,9 @@ struct StudentCard: View {
                                 .bold()
                                 .foregroundStyle(.white)
                             }
-                            
-                            if cardNeuroTags.count > 2 {
-                                Text("+\(cardNeuroTags.count - 2)")
+
+                            if cardNeuroTags.count > maxNeuroTags {
+                                Text("+\(cardNeuroTags.count - maxNeuroTags)")
                                     .padding(8)
                                     .background(Color.secondary.opacity(0.25))
                                     .clipShape(RoundedRectangle(cornerRadius: 20))
@@ -107,23 +124,22 @@ struct StudentCard: View {
                                     .foregroundStyle(.primary)
                             }
                         } else {
-                            ForEach(studentCard.indicators ?? [], id: \.self) { students in
-                                   
-                                    HStack {
-                                        Image(systemName: students.image)
-                                        Text(students.name)
-                                    }
-                                    .padding(8)
-                                    .background(students.color)
-                                    .clipShape(RoundedRectangle(cornerRadius: 20))
-                                    .font(.system(size: 12))
-                                    .bold()
-                                    .foregroundStyle(.white)
+                            ForEach((studentCard.indicators ?? []).filter { $0 != .goodComprehension }, id: \.self) { students in
+                                HStack {
+                                    Image(systemName: students.image)
+                                    Text(students.name)
+                                }
+                                .padding(8)
+                                .background(students.color)
+                                .clipShape(RoundedRectangle(cornerRadius: 20))
+                                .font(.system(size: 12))
+                                .bold()
+                                .foregroundStyle(.white)
                             } //Fin de la boucle
                         }
-                        
+
                         Spacer()
-                        
+
                         Image(systemName: "chevron.right")
                     }// FIn de la HStack 4
                 }

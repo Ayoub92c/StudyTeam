@@ -1,13 +1,14 @@
+// StudentList.swift
+
 import SwiftUI
 import _SwiftData_SwiftUI
 
 struct StudentList: View {
     
-   @State var search: String = ""
+    @State var search: String = ""
     
-    @Query var statut: [StudentProfil] 
+    @Query var statut: [StudentProfil]
     @Environment(\.modelContext) private var modelContext
-
     
     var filteredUsers: [StudentProfil] {
         if search.isEmpty {
@@ -21,7 +22,7 @@ struct StudentList: View {
     }
     
     var body: some View {
-      
+        
         NavigationStack {
             
             ZStack {
@@ -47,9 +48,9 @@ struct StudentList: View {
                     
                     ScrollView (.vertical, showsIndicators: false) {
                         
-                        LazyVStack {
+                        VStack {
                             
-                            ForEach(filteredUsers, id: \.self) { students in
+                            ForEach(filteredUsers, id: \.persistentModelID) { students in
                                 NavigationLink (destination: ProfilStudent(profilStudent: students), label: {
                                     
                                     StudentCard(studentCard: students).glassEffect(.regular.interactive(), in: .textInputBorder).padding()
@@ -60,8 +61,8 @@ struct StudentList: View {
                 }
             }.navigationTitle("Mes Élèves")
             .navigationBarItems(trailing: NavigationLink(destination: NouveauProfilView(), label: {
-                    Image(systemName: "plus")
-                }))
+                Image(systemName: "plus")
+            }))
         }// Fin de la NavigationStack
     }
 }

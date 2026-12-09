@@ -7,6 +7,8 @@ import SwiftData
 import PhotosUI
 
 struct NouveauProfilView: View {
+    private let initialStudent: StudentProfil?
+    
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     
@@ -17,6 +19,15 @@ struct NouveauProfilView: View {
     @State var showSavedBanner = false
     @State private var createdStudent: StudentProfil? = nil
     @State private var savedBannerText = "Fiche élève enregistrée"
+    @FocusState private var isNoteFocused: Bool //supprimer le focus dans saveProfile() avant l'enregistrement ; pour mettre à jour les notes
+    
+    init(student: StudentProfil? = nil) {
+            self.initialStudent = student
+            if let student {
+                _draft = State(initialValue: NewProfileFormDraft(student: student))
+                _createdStudent = State(initialValue: student)
+            }
+        }
     
     private let fontSizes = [14, 16, 18, 20]
     
@@ -34,22 +45,16 @@ struct NouveauProfilView: View {
     }
     
     var body: some View {
+        
         VStack(alignment: .leading, spacing: 8) {
-            Text("Nouveau profil")
+            
+            Text(createdStudent == nil ? "Nouveau profil" : "Modifier le profil") // si on fait modif
                 .font(.largeTitle.bold())
                 .foregroundStyle(Color.primary)
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
 
             HStack {
-    //                Button {
-    //                    dismiss()
-    //                } label: {
-    //                    Text(createdStudent == nil ? "Annuler" : "Fermer")
-    //                        .font(.body)
-    //                        .foregroundStyle(Color.secondary)
-    //                }
-    //                .buttonStyle(.plain)
 
                 Spacer()
 
@@ -78,15 +83,25 @@ struct NouveauProfilView: View {
                 .padding(.bottom, 32)
             }
         }
+    //        .onAppear {
+    //                    guard !didInitializeFromStudent, let student = initialStudent else { return }
+    //                    didInitializeFromStudent = true
+    //                    draft = NewProfileFormDraft(student: student)
+    //                    createdStudent = student
+    //                }
+        
         .background(Color("backgroundColor").ignoresSafeArea())
         .alert("Champs incomplets", isPresented: $showValidationAlert) {
                 Button("OK", role: .cancel) {}
         } message: {
             Text(validationMessage)
         }
+        
+        
         .overlay(alignment: .bottom) {
             if showSavedBanner {
-                Text("Fiche élève enregistrée")
+               // Text("Fiche élève enregistrée")
+                Text(savedBannerText)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16)
@@ -409,6 +424,7 @@ struct NouveauProfilView: View {
             cardContainer {
                 VStack(alignment: .leading, spacing: 12) {
                     TextEditor(text: $draft.note)
+                        .focused($isNoteFocused) //// Gère le focus pour valider la saisie avant l'enregistremen
                         .frame(minHeight: 110)
                         .padding(8)
                         .scrollContentBackground(.hidden)
@@ -646,6 +662,7 @@ struct NouveauProfilView: View {
     //valide que le prénom/nom sont renseignés. Crée StudentProfil et l'insère dans modelContext lors du premier enregistrement (ou met à jour la fiche existante si modification). Bannière de confirmation sans fermer l'écran
     
     private func saveProfile() {
+        isNoteFocused = false
         let trimmedFirst = draft.firstName.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedLast = draft.lastName.trimmingCharacters(in: .whitespacesAndNewlines)
         
@@ -657,27 +674,19 @@ struct NouveauProfilView: View {
         
         draft.firstName = trimmedFirst
         draft.lastName = trimmedLast
+
         
         if let existingStudent = createdStudent {
-                    let updated = draft.makeStudentProfil()
-                    existingStudent.firstName = updated.firstName
-                    existingStudent.lastName = updated.lastName
-                    existingStudent.age = updated.age
-                    existingStudent.grade = updated.grade
-                    existingStudent.role = updated.role
-                    existingStudent.subject = updated.subject
-                    existingStudent.note = updated.note
-                    existingStudent.needsHelp = updated.needsHelp
-                    existingStudent.image = updated.image
-                    existingStudent.indicators = updated.indicators
-                    existingStudent.problems = updated.problems
+                    draft.apply(to: existingStudent)
+                    try? modelContext.save()
                     savedBannerText = "Modifications enregistrées"
                 } else {
-            let newStudent = draft.makeStudentProfil()
-            modelContext.insert(newStudent)
-            createdStudent = newStudent
-            savedBannerText = "Fiche élève enregistrée"
-        }
+                    let newStudent = draft.makeStudentProfil()
+                    modelContext.insert(newStudent)
+                    try? modelContext.save()
+                    createdStudent = newStudent
+                    savedBannerText = "Fiche élève enregistrée"
+                }
         
         withAnimation {
             showSavedBanner = true
