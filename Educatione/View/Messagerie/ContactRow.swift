@@ -82,7 +82,7 @@ struct ContactRow: View {
             }
         }
         .padding()
-        .background(Color(.systemGray5))
+        .background(Color(.white))
         .clipShape(RoundedRectangle(cornerRadius: 20))
     }
 }

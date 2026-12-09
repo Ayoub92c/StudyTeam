@@ -32,6 +32,23 @@ struct StudentList: View {
                 VStack {
                     
                     HStack {
+                        Text("Mes Élèves")
+                            .padding()
+                            .font(.largeTitle)
+                            .bold()
+                        
+                        Spacer()
+                        
+                            NavigationLink(destination: NouveauProfilView(), label: {
+                                Image(systemName: "plus")
+                                    .font(.title)
+                            }).buttonStyle(.glass)
+                            .clipShape(Circle())
+                            .padding()
+                            
+                    }
+                    
+                    HStack {
                         
                         Image(systemName: "magnifyingglass")
                             .foregroundStyle(.gray)
@@ -44,7 +61,7 @@ struct StudentList: View {
                     .clipShape(Capsule())
                     .padding(.horizontal)
                     
-                    FilterIndicators(studentProfil: students[0])
+//                    FilterIndicators(studentProfil: students[0])
                     
                     ScrollView (.vertical, showsIndicators: false) {
                         
@@ -53,16 +70,16 @@ struct StudentList: View {
                             ForEach(filteredUsers, id: \.persistentModelID) { students in
                                 NavigationLink (destination: ProfilStudent(profilStudent: students), label: {
                                     
-                                    StudentCard(studentCard: students).glassEffect(.regular.interactive(), in: .textInputBorder).padding()
+                                    StudentCard(studentCard: students)
+                                        
+                                        .glassEffect(.regular.interactive(), in: .textInputBorder).padding(.horizontal).padding(.vertical, 5)
                                 })
                             }
                         }
                     }
                 }
-            }.navigationTitle("Mes Élèves")
-            .navigationBarItems(trailing: NavigationLink(destination: NouveauProfilView(), label: {
-                Image(systemName: "plus")
-            }))
+            }
+            
         }// Fin de la NavigationStack
     }
 }

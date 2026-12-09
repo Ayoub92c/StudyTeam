@@ -155,11 +155,11 @@ enum StudentIndicator: String, Codable{
     var color: Color {
         switch self {
         case .memoryProblem :
-            return .orange
+            return .special
         case .goodComprehension :
-            return .green
+            return .fileType
         case .concentrationDifficulty :
-            return .orange
+            return .special
         }
     }
 }

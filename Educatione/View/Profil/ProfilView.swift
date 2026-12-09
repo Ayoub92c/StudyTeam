@@ -10,6 +10,7 @@ import SwiftData
 
 struct ProfilView: View {
     @Environment(\.modelContext) var dbContext
+    @State var isConfirmationShown : Bool = false
     @Query(sort: \Posts.datePost) private var tousLesPosts: [Posts]
     @Query private var userProfil: [TeacherAssistantProfil]
     @Query var statut: [StudentProfil]
@@ -45,7 +46,7 @@ struct ProfilView: View {
                     Image(currentUser.image)
                         .resizable()
                         .scaledToFit()
-                        .frame(width : 160)
+                        .frame(width : 100)
                     
                     Text("\(currentUser.firstName) \(currentUser.lastName)")
                         .bold()
@@ -117,6 +118,7 @@ struct ProfilView: View {
                                             }
                                         }.padding().background(.white)
                                             .clipShape(RoundedRectangle(cornerRadius: 20)).padding(.horizontal)
+                                            
                                     }
                                 }
                             }
