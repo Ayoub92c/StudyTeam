@@ -21,21 +21,19 @@ struct ProfilView: View {
             post.isBookmarked
         }
     }
-    private var postsFromUser: [Posts] {
-        guard let currentUser = userProfil.first else {
-                return []
-            }
-            
-            return tousLesPosts.filter { post in
-                post.user == currentUser
-            }
-    }
     private var currentUser: TeacherAssistantProfil{
         if userProfil.isEmpty {
             return teachers[0]
         }
-        return userProfil.first!
+        return teachers[0]
     }
+    
+    private var postsFromUser: [Posts] {
+        return tousLesPosts.filter { post in
+            post.user?.firstName == teachers[0].firstName
+            }
+    }
+    
     
     var body: some View {
         ZStack{
