@@ -12,7 +12,7 @@ import SwiftData
 struct AddPost: View {
     @Environment(\.modelContext) var dbContext
     @Query private var postsData: [Posts]
-    
+    @Query private var userProfil: [TeacherAssistantProfil]
     @Binding var dismissModal: Bool
     
     @State var selectedTypes: [Tags] = []
@@ -46,7 +46,7 @@ struct AddPost: View {
         if errorText != ""{
             return
         } else {
-            dbContext.insert(Posts(user: teachers[0], textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: selectedTypes, isBookmarked: false, isLiked: false))
+            dbContext.insert(Posts(user: userProfil.first, textPost: contenu, datePost: Date.now, titlePost: titre, tagsPost: selectedTypes, isBookmarked: false, isLiked: false))
             dismissModal.toggle()
         }
     }
@@ -67,9 +67,12 @@ struct AddPost: View {
             LazyVGrid(columns: columns, spacing: 10){
                 ForEach(Tags.allCases, id: \.self){tag in
                     VStack {
-                        Text(tag.name).font(.default).foregroundStyle(.white)
-                            .bold()
-                            .padding(7)
+                        HStack{
+                            Spacer()
+                            Text(tag.name).font(.footnote).foregroundStyle(.white)
+                                .bold()
+                            Spacer()
+                        }.padding(7)
                             .background(tag.color.opacity(showSelectedType(tag: tag)))
                             .clipShape(RoundedRectangle(cornerRadius: 20))
                     }.onTapGesture{

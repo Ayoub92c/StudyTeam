@@ -9,9 +9,6 @@ struct ContentView: View {
 }
 
 
-
-//serzt
-
 #Preview {
     ContentView()
 }

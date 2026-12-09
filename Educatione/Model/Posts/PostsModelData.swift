@@ -41,24 +41,24 @@ final class Posts {
 var posts = [
     Posts(user: teachers[0],
           textPost: """
-          Presque incapable de se déplacer, il s'accroche aux arbres en attendant son évolution. Sa coquille durcit progressivement tandis que son corps se transforme à l'intérieur.
+          J'ai lu "Guide de l'enseignant débutant" de Fabienne Ramond et c'est un ouvrage que je conseil à tous les nouveaux profs !
           """,
           datePost: Date.now,
-          titlePost: "POKEMON ATTRAPEZ",
-          tagsPost: [.maths,.AESH],
+          titlePost: "Conseil lecture",
+          tagsPost: [.professeur],
           isBookmarked: false,
           isLiked: false),
+    Posts(user: assistants[0], textPost: """
+          Suite à la Conférence nationale du handicap d'octobre 2026, je vous invite à vous renseigner sur les orientations ministérielles qui tendent à inscrire l'action des AESH dans une stratégie globale d'accessibilité des apprentissages (intervention possible auprès d'un groupe d'élèves à besoins éducatifs particuliers) plutôt que dans un accompagnement individuel strictement isolé.
+          """, datePost: Date.now, titlePost: "Consignes AESH", tagsPost: [.AESH], isBookmarked: false, isLiked: false),
     Posts(user: teachers[0], textPost: """
-          Presque incapable de se déplacer, il s'accroche aux arbres en attendant son évolution. Sa coquille durcit progressivement tandis que son corps se transforme à l'intérieur.
-          """, datePost: Date.now, titlePost: "POKEMON ATTRAPEZ", tagsPost: [.francais,.AESH], isBookmarked: false, isLiked: false),
-    Posts(user: teachers[0], textPost: """
-          Presque incapable de se déplacer, il s'accroche aux arbres en attendant son évolution. Sa coquille durcit progressivement tandis que son corps se transforme à l'intérieur.
-          """, datePost: Date.now, titlePost: "POKEMON ATTRAPEZ", tagsPost: [.maths,.dys], isBookmarked: false, isLiked: false),
+          J'ai trouvé un article qui mentionne des méthodes pour aider à décomposer les consignes pour mieux m'adapter à une de mes élèves qui est dyscalculique. Je vous donne le lien ici: https://www.vousnousils.fr/2025/05/12/comment-enseigner-les-maths-a-un-eleve-dyscalculique-692489
+          """, datePost: Date.now, titlePost: "Adaptation des consignes pour élèves DYS", tagsPost: [.maths,.dys], isBookmarked: false, isLiked: false),
     
 ]
 
 enum Tags: String, CaseIterable, Hashable, Codable {
-    case maths, francais, physique, chimie, anglais, svt, eps, arts, musique, histoire, geographie, espagnol, allemand, chinois, dys, AESH, anxiete, coordination, troubleAttention, troubleOral, TDAH, autisme, hpi, particulariteSensorielle, autreParticularite
+    case maths, francais, physique, chimie, anglais, svt, eps, arts, musique, histoire, geographie, espagnol, allemand, chinois, dys, anxiete, coordination, troubleAttention, troubleOral, TDAH, autisme, hpi, particulariteSensorielle, autreParticularite, professeur, AESH
     
     var name: String{
         switch self{
@@ -112,6 +112,8 @@ enum Tags: String, CaseIterable, Hashable, Codable {
             return "Particularité sensorielle"
         case .autreParticularite:
             return "Autre particularité"
+        case .professeur:
+            return "Prof"
         }
     }
     
@@ -119,8 +121,10 @@ enum Tags: String, CaseIterable, Hashable, Codable {
         switch self{
         case .maths, .francais, .physique, .chimie, .anglais, .svt, .eps, .arts, .musique, .histoire, .geographie, .espagnol, .allemand, .chinois :
             return Color.subject
-        case .dys, .AESH, .anxiete, .coordination, .troubleAttention, .troubleOral, .TDAH, .autisme, .hpi, .particulariteSensorielle, .autreParticularite :
+        case .dys, .anxiete, .coordination, .troubleAttention, .troubleOral, .TDAH, .autisme, .hpi, .particulariteSensorielle, .autreParticularite :
             return Color.special
+        case .AESH, .professeur :
+            return Color.fileType
         }
     }
 }

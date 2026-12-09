@@ -38,7 +38,7 @@ struct ListePostsMultiTags: View {
                             Text(post.titlePost).bold()
                         }
                     }
-                    Text(post.textPost).font(.body)
+                    Text(.init(post.textPost)).font(.body)
                         .fontWeight(.medium)
                         .lineSpacing(4)
                         .foregroundStyle(.secondary)
