@@ -1,6 +1,7 @@
 
 import SwiftUI
 import UIKit
+import PDFKit
 
 struct MessageRow: View {
 
@@ -9,6 +10,8 @@ struct MessageRow: View {
     let onReply: () -> Void
     let onEdit: () -> Void
     let onDelete: () -> Void
+
+    @State private var showPDF = false
 
     private var isPDF: Bool {
         message.imageName?.lowercased().hasSuffix(".pdf") ?? false
@@ -55,32 +58,60 @@ struct MessageRow: View {
 
                     // MARK: - PDF
 
-                    if isPDF {
+                    if isPDF,
+                       let data = message.imageData {
 
-                        HStack(spacing: 10) {
+                        Button {
+                            showPDF = true
+                        } label: {
 
-                            Image(systemName: "doc.richtext.fill")
-                                .font(.title2)
-                                .foregroundStyle(.red)
+                            HStack(spacing: 10) {
 
-                            VStack(alignment: .leading, spacing: 4) {
+                                Image(systemName: "doc.richtext.fill")
+                                    .font(.title2)
+                                    .foregroundStyle(.red)
 
-                                Text(message.imageName ?? "Document PDF")
-                                    .font(.subheadline)
-                                    .lineLimit(2)
+                                VStack(alignment: .leading, spacing: 4) {
 
-                                Text("Document PDF")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                    Text(message.imageName ?? "Document PDF")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(2)
+
+                                    Text("Document PDF")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            .padding(12)
+                            .background(
+                                message.isSentByMe
+                                ? Color.blue.opacity(0.12)
+                                : Color.gray.opacity(0.15)
+                            )
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                        }
+                        .buttonStyle(.plain)
+                        .sheet(isPresented: $showPDF) {
+
+                            NavigationStack {
+
+                                PDFViewer(data: data)
+                                    .navigationTitle(
+                                        message.imageName ?? "Document PDF"
+                                    )
+                                    .navigationBarTitleDisplayMode(.inline)
+                                    .toolbar {
+
+                                        ToolbarItem(placement: .topBarTrailing) {
+
+                                            Button("Fermer") {
+                                                showPDF = false
+                                            }
+                                        }
+                                    }
                             }
                         }
-                        .padding(12)
-                        .background(
-                            message.isSentByMe
-                            ? Color.blue.opacity(0.12)
-                            : Color.gray.opacity(0.15)
-                        )
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
 
                     } else if let data = message.imageData,
                               let image = UIImage(data: data) {
@@ -110,6 +141,7 @@ struct MessageRow: View {
                             )
                             .clipShape(RoundedRectangle(cornerRadius: 18))
                             .onTapGesture(count: 2) {
+
                                 if message.isSentByMe {
                                     onEdit()
                                 }
@@ -143,13 +175,14 @@ struct MessageRow: View {
             }
         }
 
-        // MARK: - Actions
+        // MARK: - Menu contextuel
 
         .contextMenu {
 
             if !message.isDeleted {
 
                 Button(action: onReply) {
+
                     Label(
                         "Répondre",
                         systemImage: "arrowshape.turn.up.left"
@@ -161,6 +194,7 @@ struct MessageRow: View {
                     if !message.text.isEmpty {
 
                         Button(action: onEdit) {
+
                             Label(
                                 "Modifier",
                                 systemImage: "pencil"
@@ -169,6 +203,7 @@ struct MessageRow: View {
                     }
 
                     Button(role: .destructive, action: onDelete) {
+
                         Label(
                             "Supprimer",
                             systemImage: "trash"
