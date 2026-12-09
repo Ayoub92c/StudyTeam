@@ -12,6 +12,7 @@ import UIKit
 struct ProfilStudent: View {
     
     @State var isConfirmationShown: Bool = false
+    @State private var isEditingProfile: Bool = false //État de la navigation
     var profilStudent: StudentProfil
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) var dismiss
@@ -69,8 +70,8 @@ struct ProfilStudent: View {
         }
         .toolbar {
             ToolbarOverflowMenu(content: {
-                Button(action: {
-                    // Action Modifier
+                Button(action: { // Action Modifier
+                    isEditingProfile = true //Action Modif
                 }, label: {
                     Text("Modifier")
                 })
@@ -93,6 +94,11 @@ struct ProfilStudent: View {
                 }
             }
             Button("Annuler", role: .cancel) { }
+        }
+    
+        //passage
+        .navigationDestination(isPresented: $isEditingProfile) {
+            NouveauProfilView(student: profilStudent)
         }
     }
     
@@ -172,12 +178,30 @@ struct ProfilStudent: View {
         }
         
         // 2. Neuroprofil et particularités
-        if !resolvedNeuroTags.isEmpty {
+        // MODIF : affiche aussi .goodComprehension depuis indicators pour les nouveaux profils
+        let hasGoodComprehension = profilStudent.indicators?.contains(.goodComprehension) == true
+
+        if !resolvedNeuroTags.isEmpty || hasGoodComprehension {
             sectionCard(title: "Profil & particularités", systemImage: "brain.head.profile") {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], alignment: .leading, spacing: 8) {
+                    // AJOUT : badge vert "Bonne compréhenion"
+                    if hasGoodComprehension {
+                        HStack(spacing: 6) {
+                            Image(systemName: StudentIndicator.goodComprehension.image)
+                            Text(StudentIndicator.goodComprehension.name)
+                                .lineLimit(1)
+                        }
+                        .font(.caption.bold())
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 7)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(StudentIndicator.goodComprehension.color)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    
                     ForEach(resolvedNeuroTags, id: \.self) { tag in
                         HStack(spacing: 6) {
-                        //    Image(systemName: tag.image)
                             Text(tag.name)
                                 .lineLimit(1)
                         }

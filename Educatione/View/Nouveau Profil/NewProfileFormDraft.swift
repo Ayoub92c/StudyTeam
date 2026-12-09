@@ -60,6 +60,39 @@ struct NewProfileFormDraft {
         "Police aérée",
         "Évaluation adaptée"
     ]
+    
+    // Initialise un brouillon vide avec les valeurs par défaut pour la création d'un nouveau profil.
+    
+    init() {}
+
+    // Pré-remplit le brouillon à partir d'un profil élève existant (StudentProfil) pour le mode édition.
+        init(student: StudentProfil) {
+            self.firstName = student.firstName
+            self.lastName = student.lastName
+            self.age = student.age
+            self.grade = student.grade
+            self.role = student.role
+            self.image = student.image
+            self.photoData = student.photoData
+            self.hasPhoto = student.photoData != nil || !student.image.isEmpty
+
+            let restoredSubjects = Set((student.selectedSubjectsRaw ?? []).compactMap { Subject(rawValue: $0) })
+            self.selectedSubjects = restoredSubjects.isEmpty ? [student.subject] : restoredSubjects
+
+            let restoredNeuro = Set(Tags.allCases.filter { (student.neuroTagsRaw ?? []).contains($0.name) })
+            self.selectedNeuroProfiles = restoredNeuro
+
+            self.hasGoodComprehension = student.indicators?.contains(.goodComprehension) == true
+
+            self.quietSpaceAndExtraTime = student.quietSpaceAndExtraTime ?? false
+            self.voiceSynthesisAndAudio = student.voiceSynthesisAndAudio ?? false
+            self.aeshHoursPerWeek = student.aeshHoursPerWeek ?? 0
+            self.recommendedFontSize = student.recommendedFontSize ?? 16
+
+            self.note = student.note == "Aucune note" ? "" : student.note
+            self.problemTags = student.problemTags ?? []
+            self.needsHelp = student.needsHelp
+        }
 
     
     //nettoie le texte saisi (supprime les espaces inutiles), limite sa longueur à 20 caractères maximum, vérifie qu'il n'existe pas déjà (sans tenir compte des majuscules ni des accents) et l'ajoute à la liste problemTags
@@ -154,8 +187,67 @@ struct NewProfileFormDraft {
             )
         }
     
+    // Applique les valeurs actuelles du brouillon directement sur une fiche élève existante afin de la mettre à jour dans SwiftData sans créer de doublon.
     
+    func apply(to student: StudentProfil) {
+            let trimmedFirst = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
+            let trimmedLast = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
+            let primarySubject: Subject = selectedSubjects.first ?? .maths
 
+            var indicatorsSet: Set<StudentIndicator> = []
+            var problemsSet: StudentProblem? = nil
+
+            for tag in selectedNeuroProfiles {
+                switch tag {
+                case .troubleAttention, .TDAH:
+                    indicatorsSet.insert(.concentrationDifficulty)
+                case .dys, .troubleOral, .autisme, .particulariteSensorielle, .coordination, .anxiete, .autreParticularite, .hpi:
+                    indicatorsSet.insert(.memoryProblem)
+                default:
+                    break
+                }
+            }
+
+            if needsHelp {
+                problemsSet = .needHelp
+            }
+            if hasGoodComprehension {
+                indicatorsSet.insert(.goodComprehension)
+            }
+
+            var resolvedImageName = image
+            if let photoData, let savedPath = Self.savePhotoToCache(photoData) {
+                resolvedImageName = savedPath
+            }
+
+            let firstLine = note
+                .components(separatedBy: .newlines)
+                .first?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let cardNote = firstLine.isEmpty ? "Aucune note" : firstLine
+
+            student.firstName = trimmedFirst
+            student.lastName = trimmedLast
+            student.age = age
+            student.grade = grade
+            student.role = role
+            student.subject = primarySubject
+            student.note = cardNote
+            student.needsHelp = needsHelp
+            student.image = resolvedImageName
+            student.indicators = Array(indicatorsSet)
+            student.problems = problemsSet
+            student.photoData = photoData
+            student.selectedSubjectsRaw = Array(selectedSubjects).map(\.rawValue)
+            student.neuroTagsRaw = Array(selectedNeuroProfiles).map(\.name)
+            student.quietSpaceAndExtraTime = quietSpaceAndExtraTime
+            student.voiceSynthesisAndAudio = voiceSynthesisAndAudio
+            student.aeshHoursPerWeek = aeshHoursPerWeek
+            student.recommendedFontSize = recommendedFontSize
+            student.problemTags = problemTags
+        }
+    
+    // Enregistre les données image (Data) dans le répertoire temporaire du système et retourne le chemin du fichier créé.
     private static func savePhotoToCache(_ data: Data) -> String? {
         let fileName = "student_photo_\(UUID().uuidString).jpg"
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
