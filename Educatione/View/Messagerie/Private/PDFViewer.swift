@@ -10,11 +10,12 @@ struct PDFViewer: UIViewRepresentable {
 
         let pdfView = PDFView()
 
-        pdfView.document = PDFDocument(data: data)
         pdfView.autoScales = true
         pdfView.displayMode = .singlePageContinuous
         pdfView.displayDirection = .vertical
         pdfView.backgroundColor = .systemBackground
+
+        pdfView.document = PDFDocument(data: data)
 
         return pdfView
     }
@@ -24,7 +25,11 @@ struct PDFViewer: UIViewRepresentable {
         context: Context
     ) {
 
-        pdfView.document = PDFDocument(data: data)
+        // Ne pas recréer le document inutilement.
+        if pdfView.document == nil {
+            pdfView.document = PDFDocument(data: data)
+        }
+
         pdfView.autoScales = true
     }
 }

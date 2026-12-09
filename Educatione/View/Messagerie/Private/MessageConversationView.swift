@@ -9,8 +9,7 @@ struct MessageConversationView: View {
 
     @Environment(\.modelContext) private var modelContext
 
-    @Query(sort: \Message.date, order: .forward)
-    private var allMessages: [Message]
+    @Query private var messages: [Message]
 
     @State private var textMessage = ""
     @State private var saveError: String?
@@ -18,19 +17,23 @@ struct MessageConversationView: View {
     @StateObject private var actions = MessageAction()
     @StateObject private var files = MessageFileManager()
 
-    // MARK: - Conversation
+    init(student: Profil) {
+        self.student = student
+
+        let id = "\(student.firstName)_\(student.lastName)"
+
+        _messages = Query(
+            filter: #Predicate<Message> {
+                $0.conversationID == id
+            },
+            sort: \Message.date,
+            order: .forward
+        )
+    }
 
     private var conversationID: String {
         "\(student.firstName)_\(student.lastName)"
     }
-
-    private var messages: [Message] {
-        allMessages.filter {
-            $0.conversationID == conversationID
-        }
-    }
-
-    // MARK: - Interface
 
     var body: some View {
 
@@ -64,24 +67,26 @@ struct MessageConversationView: View {
             .padding()
         }
 
-        // MARK: - Importation des fichiers
-
         .fileImporter(
             isPresented: $files.showFileImporter,
             allowedContentTypes: [.image, .pdf],
             allowsMultipleSelection: false
         ) { result in
 
-            handleFileImport(result)
+            Task {
+                await handleFileImport(result)
+            }
         }
-
-        // MARK: - Gestion des erreurs
 
         .alert(
             "Erreur d'enregistrement",
             isPresented: Binding(
                 get: { saveError != nil },
-                set: { if !$0 { saveError = nil } }
+                set: {
+                    if !$0 {
+                        saveError = nil
+                    }
+                }
             )
         ) {
 
@@ -198,27 +203,33 @@ struct MessageConversationView: View {
 
     // MARK: - Importation PDF et photo
 
+    @MainActor
     private func handleFileImport(
         _ result: Result<[URL], Error>
-    ) {
+    ) async {
 
-        guard let file = files.readFile(from: result) else {
-            return
-        }
+        do {
 
-        let newMessage = Message(
-            conversationID: conversationID,
-            text: "",
-            date: .now,
-            isSentByMe: true,
-            imageData: file.data,
-            imageName: file.name
-        )
+            let file = try await files.readFile(from: result)
 
-        modelContext.insert(newMessage)
+            let newMessage = Message(
+                conversationID: conversationID,
+                text: "",
+                date: .now,
+                isSentByMe: true,
+                imageData: file.data,
+                imageName: file.name
+            )
 
-        saveChanges {
-            print("Fichier envoyé : \(file.name)")
+            modelContext.insert(newMessage)
+
+            saveChanges {
+                print("Fichier envoyé : \(file.name)")
+            }
+
+        } catch {
+
+            saveError = error.localizedDescription
         }
     }
 
@@ -231,7 +242,6 @@ struct MessageConversationView: View {
         do {
 
             try modelContext.save()
-
             completion?()
 
         } catch {

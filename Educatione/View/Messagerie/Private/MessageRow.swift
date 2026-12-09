@@ -3,6 +3,81 @@ import SwiftUI
 import UIKit
 import PDFKit
 
+// MARK: - Cache des images
+
+@MainActor
+private enum MessageImageCache {
+
+    static let cache = NSCache<NSString, UIImage>()
+}
+
+// MARK: - Affichage optimisé des images
+
+private struct MessageImagePreview: View {
+
+    let data: Data
+    let cacheKey: String
+
+    @State private var image: UIImage?
+
+    var body: some View {
+
+        Group {
+
+            if let image {
+
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 220)
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 15)
+                    )
+
+            } else {
+
+                ProgressView()
+                    .frame(width: 120, height: 100)
+            }
+        }
+        .task(id: cacheKey) {
+
+            if let cached = await MainActor.run(
+                body: {
+                    MessageImageCache.cache.object(
+                        forKey: cacheKey as NSString
+                    )
+                }
+            ) {
+                image = cached
+                return
+            }
+
+            let decodedImage = await Task.detached(
+                priority: .utility
+            ) {
+                UIImage(data: data)
+            }.value
+
+            guard let decodedImage else {
+                return
+            }
+
+            await MainActor.run {
+
+                MessageImageCache.cache.setObject(
+                    decodedImage,
+                    forKey: cacheKey as NSString
+                )
+
+                image = decodedImage
+            }
+        }
+    }
+}
+
+// MARK: - Message Row
+
 struct MessageRow: View {
 
     let message: Message
@@ -40,7 +115,9 @@ struct MessageRow: View {
                         .foregroundStyle(.secondary)
                         .padding(8)
                         .background(Color.gray.opacity(0.15))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .clipShape(
+                            RoundedRectangle(cornerRadius: 10)
+                        )
                 }
 
                 // MARK: - Message supprimé
@@ -52,7 +129,9 @@ struct MessageRow: View {
                         .foregroundStyle(.gray)
                         .padding(12)
                         .background(Color.gray.opacity(0.15))
-                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                        .clipShape(
+                            RoundedRectangle(cornerRadius: 18)
+                        )
 
                 } else {
 
@@ -71,12 +150,17 @@ struct MessageRow: View {
                                     .font(.title2)
                                     .foregroundStyle(.red)
 
-                                VStack(alignment: .leading, spacing: 4) {
+                                VStack(
+                                    alignment: .leading,
+                                    spacing: 4
+                                ) {
 
-                                    Text(message.imageName ?? "Document PDF")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.primary)
-                                        .lineLimit(2)
+                                    Text(
+                                        message.imageName ?? "Document PDF"
+                                    )
+                                    .font(.subheadline)
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(2)
 
                                     Text("Document PDF")
                                         .font(.caption)
@@ -89,7 +173,9 @@ struct MessageRow: View {
                                 ? Color.blue.opacity(0.12)
                                 : Color.gray.opacity(0.15)
                             )
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .clipShape(
+                                RoundedRectangle(cornerRadius: 12)
+                            )
                         }
                         .buttonStyle(.plain)
                         .sheet(isPresented: $showPDF) {
@@ -103,7 +189,9 @@ struct MessageRow: View {
                                     .navigationBarTitleDisplayMode(.inline)
                                     .toolbar {
 
-                                        ToolbarItem(placement: .topBarTrailing) {
+                                        ToolbarItem(
+                                            placement: .topBarTrailing
+                                        ) {
 
                                             Button("Fermer") {
                                                 showPDF = false
@@ -113,16 +201,14 @@ struct MessageRow: View {
                             }
                         }
 
-                    } else if let data = message.imageData,
-                              let image = UIImage(data: data) {
+                    } else if let data = message.imageData {
 
-                        // MARK: - Photo
+                        // MARK: - Photo optimisée
 
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: 220)
-                            .clipShape(RoundedRectangle(cornerRadius: 15))
+                        MessageImagePreview(
+                            data: data,
+                            cacheKey: message.id.uuidString
+                        )
                     }
 
                     // MARK: - Texte
@@ -139,7 +225,9 @@ struct MessageRow: View {
                                 ? Color.blue
                                 : Color(.systemGray5)
                             )
-                            .clipShape(RoundedRectangle(cornerRadius: 18))
+                            .clipShape(
+                                RoundedRectangle(cornerRadius: 18)
+                            )
                             .onTapGesture(count: 2) {
 
                                 if message.isSentByMe {
@@ -202,7 +290,10 @@ struct MessageRow: View {
                         }
                     }
 
-                    Button(role: .destructive, action: onDelete) {
+                    Button(
+                        role: .destructive,
+                        action: onDelete
+                    ) {
 
                         Label(
                             "Supprimer",

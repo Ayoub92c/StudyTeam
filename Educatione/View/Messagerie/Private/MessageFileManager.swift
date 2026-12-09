@@ -2,21 +2,47 @@
 import SwiftUI
 import Combine
 
+private enum MessageFileError: LocalizedError, Sendable {
+
+    case noFile
+    case readFailed
+
+    var errorDescription: String? {
+        switch self {
+        case .noFile:
+            return "Aucun fichier sélectionné."
+        case .readFailed:
+            return "Impossible de lire le fichier."
+        }
+    }
+}
+
+@MainActor
 final class MessageFileManager: ObservableObject {
 
     @Published var showFileImporter = false
 
     func readFile(
         from result: Result<[URL], Error>
-    ) -> (data: Data, name: String)? {
+    ) async throws -> (data: Data, name: String) {
+
+        let urls: [URL]
 
         switch result {
+        case .success(let selectedURLs):
+            urls = selectedURLs
 
-        case .success(let urls):
+        case .failure(let error):
+            throw error
+        }
 
-            guard let url = urls.first else {
-                return nil
-            }
+        guard let url = urls.first else {
+            throw MessageFileError.noFile
+        }
+
+        return try await Task.detached(
+            priority: .userInitiated
+        ) {
 
             let access = url.startAccessingSecurityScopedResource()
 
@@ -27,6 +53,7 @@ final class MessageFileManager: ObservableObject {
             }
 
             do {
+
                 let data = try Data(contentsOf: url)
 
                 return (
@@ -35,14 +62,9 @@ final class MessageFileManager: ObservableObject {
                 )
 
             } catch {
-                print("Erreur de lecture du fichier : \(error.localizedDescription)")
-                return nil
+                throw MessageFileError.readFailed
             }
 
-        case .failure(let error):
-
-            print("Erreur d'importation : \(error.localizedDescription)")
-            return nil
-        }
+        }.value
     }
 }
