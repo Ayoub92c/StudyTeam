@@ -43,19 +43,23 @@ struct PostsView: View {
                                 LazyVGrid(columns: columns, spacing: 10){
                                     
                                     ForEach(Tags.allCases, id: \.self){tag in
-                                        Button{
-                                            if selectedTags.contains(tag) {
-                                                selectedTags.remove(at: selectedTags.firstIndex(of: tag)!)
-                                            } else {
-                                                selectedTags.append(tag)
+                                        HStack{
+                                            Spacer()
+                                            Button{
+                                                if selectedTags.contains(tag) {
+                                                    selectedTags.remove(at: selectedTags.firstIndex(of: tag)!)
+                                                } else {
+                                                    selectedTags.append(tag)
+                                                }
+                                            } label: {
+                                                Text(tag.name).font(.body).foregroundStyle(.white)
+                                                    .bold()
+                                                
                                             }
-                                        } label: {
-                                            Text(tag.name).font(.headline).foregroundStyle(.white)
-                                                .bold()
-                                                .padding(5)
-                                                .background(tag.color.opacity(showSelectedType(tag: tag)))
-                                                .clipShape(RoundedRectangle(cornerRadius: 20))
-                                        }
+                                            Spacer()
+                                        }.padding(5)
+                                            .background(tag.color.opacity(showSelectedType(tag: tag)))
+                                            .clipShape(RoundedRectangle(cornerRadius: 20))
                                     }
                                 }.padding()
                                     .frame(width: 300)
@@ -96,7 +100,7 @@ struct PostsView: View {
                 Button{
                     showModal.toggle()
                 } label:{
-                    Image(systemName: "plus").font(.largeTitle)
+                    Image(systemName: "plus").font(.title)
                 }.buttonStyle(.glass).position(x: 350, y: 700)
             }
         }.sheet(isPresented: $showModal) {
