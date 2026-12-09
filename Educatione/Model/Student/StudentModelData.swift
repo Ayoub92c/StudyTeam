@@ -136,7 +136,7 @@ enum StudentIndicator: String, Codable{
         case .memoryProblem :
             return "Soucis de Mémorisation"
         case .goodComprehension :
-            return "Bonne compréhenion"
+            return "Bonne compréhension"
         case .concentrationDifficulty :
             return "Difficulté de concentration"
         }
